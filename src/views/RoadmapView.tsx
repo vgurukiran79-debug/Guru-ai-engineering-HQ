@@ -84,10 +84,8 @@ export const RoadmapView: React.FC = () => {
     if (activeTopic) {
       setNotesDraft(topicProgress[activeTopic.id]?.notes || '');
       setSavedFeedback(null);
-      // Expand parent stage and module
       setExpandedStages((prev) => new Set([...prev, activeTopic.stageId]));
       setExpandedModules((prev) => new Set([...prev, activeTopic.moduleId]));
-      // Only persist lastTopicId when it actually changes to conserve Firestore writes
       if (profile.lastTopicId !== activeTopic.id) {
         updateProfile({ lastTopicId: activeTopic.id }).catch(() => {});
       }
@@ -259,34 +257,37 @@ export const RoadmapView: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">My Learning Roadmap</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Self-paced stages from setup to production AI. {allTopics.length} total topics · no calendar deadlines.
+        <div className="space-y-1">
+          <h1 className="forge-title">My Learning Roadmap</h1>
+          <p className="forge-body">
+            Self-paced stages from setup to production AI ·{' '}
+            <span className="tabular-nums">{allTopics.length}</span> topics · no calendar deadlines.
           </p>
         </div>
         <button
           type="button"
           onClick={() => openAddTopicModal()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="forge-btn-primary"
         >
           <Plus className="w-4 h-4" />
           Add custom topic
         </button>
       </div>
 
-      {/* Recommended Next Callout */}
+      {/* Recommended Next Strip */}
       {recommended && (
-        <div className="p-4 rounded-xl bg-[#0D1422] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="text-sm text-slate-300">
-            <span className="text-cyan-400 font-medium">Recommended next:</span>{' '}
-            <span className="text-white font-medium">{recommended.topic.title}</span>{' '}
-            <span className="text-xs text-slate-500">· {recommended.stage.shortTitle} · {recommended.reason}</span>
+        <div className="forge-card rounded-2xl px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="text-sm text-[#A4B0C2]">
+            <span className="text-[#45D6F5] font-medium">Recommended next:</span>{' '}
+            <span className="text-[#F4F7FC] font-medium">{recommended.topic.title}</span>{' '}
+            <span className="text-xs text-[#748198]">
+              · {recommended.stage.shortTitle} · {recommended.reason}
+            </span>
           </div>
           <button
             type="button"
             onClick={() => setSelectedTopicId(recommended.topic.id)}
-            className="text-xs font-medium text-cyan-400 hover:text-cyan-300 whitespace-nowrap cursor-pointer"
+            className="text-xs font-medium text-[#45D6F5] hover:underline whitespace-nowrap cursor-pointer"
           >
             Open topic →
           </button>
@@ -294,21 +295,21 @@ export const RoadmapView: React.FC = () => {
       )}
 
       {/* Search & Filters */}
-      <div className="flex flex-col md:flex-row gap-3">
+      <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#748198] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter stages, modules, or topics..."
-            className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#0D1422] border border-slate-800 text-sm text-white placeholder:text-slate-500 focus:border-cyan-500"
+            className="forge-input pl-10"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | TopicStatus)}
-          className="px-3 py-2 rounded-lg bg-[#0D1422] border border-slate-800 text-xs text-slate-200"
+          className="forge-input md:w-44 text-xs"
         >
           <option value="all">All statuses</option>
           {STATUS_OPTIONS.map((o) => (
@@ -320,7 +321,7 @@ export const RoadmapView: React.FC = () => {
         <select
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value as 'all' | PriorityLabel)}
-          className="px-3 py-2 rounded-lg bg-[#0D1422] border border-slate-800 text-xs text-slate-200"
+          className="forge-input md:w-44 text-xs"
         >
           <option value="all">All priorities</option>
           {(['Essential', 'Important', 'Advanced', 'Optional', 'Project-based'] as PriorityLabel[]).map((p) => (
@@ -333,10 +334,9 @@ export const RoadmapView: React.FC = () => {
 
       {/* Main Split: Expandable Tree + Topic Inspector */}
       <div className="grid xl:grid-cols-12 gap-6 items-start">
-        {/* Stage Accordion List */}
-        <div className={`${activeTopic ? 'xl:col-span-6' : 'xl:col-span-12'} space-y-3`}>
+        <div className={`${activeTopic ? 'xl:col-span-6' : 'xl:col-span-12'} space-y-4`}>
           {filteredStages.length === 0 && (
-            <div className="p-8 rounded-xl bg-[#0D1422] border border-slate-800 text-center text-sm text-slate-400">
+            <div className="forge-card rounded-2xl p-8 text-center forge-body">
               No topics match your current filter. Clear the search or switch filters.
             </div>
           )}
@@ -350,129 +350,135 @@ export const RoadmapView: React.FC = () => {
             const isExpanded = expandedStages.has(stage.id) || Boolean(search.trim());
 
             return (
-              <div key={stage.id} className="rounded-xl bg-[#0D1422] border border-slate-800/80 overflow-hidden">
+              <div key={stage.id} className="forge-card rounded-2xl overflow-hidden">
                 <button
                   type="button"
                   onClick={() => toggleStage(stage.id)}
-                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-800/30 transition-colors cursor-pointer"
+                  className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     {isExpanded ? (
-                      <ChevronDown className="w-4 h-4 text-slate-400 mt-1 shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-[#748198] mt-1 shrink-0" />
                     ) : (
-                      <ChevronRight className="w-4 h-4 text-slate-400 mt-1 shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-[#748198] mt-1 shrink-0" />
                     )}
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-sm sm:text-base font-semibold text-white">{stage.title}</h2>
+                        <h2 className="forge-heading">{stage.title}</h2>
                         {stage.isOptional && (
-                          <span className="text-[11px] text-slate-400">· Optional</span>
+                          <span className="forge-meta">· Optional</span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-slate-400 line-clamp-2">{stage.summary}</p>
+                      <p className="forge-meta line-clamp-2">{stage.summary}</p>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="font-mono tabular-nums text-xs font-medium text-cyan-400">
+                    <div className="font-mono tabular-nums text-xs font-medium text-[#45D6F5]">
                       {masteredCount}/{stageTopics.length}
                     </div>
-                    <div className="text-[11px] text-slate-500 tabular-nums">{stagePct}%</div>
+                    <div className="forge-meta tabular-nums">{stagePct}%</div>
                   </div>
                 </button>
 
                 {isExpanded && (
-                  <div className="border-t border-slate-800/80 px-5 pb-4 pt-2 space-y-3">
-                    <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-cyan-500 transition-all" style={{ width: `${stagePct}%` }} />
+                  <div className="border-t border-white/[0.08] px-6 pb-6 pt-4 space-y-4">
+                    <div className="forge-progress-track">
+                      <div className="forge-progress-fill" style={{ width: `${stagePct}%` }} />
                     </div>
-                    <p className="text-xs text-slate-400">
-                      <span className="text-slate-300 font-medium">Completion goal:</span> {stage.completionGoal}
+                    <p className="forge-meta">
+                      <span className="text-[#A4B0C2] font-medium">Completion goal:</span> {stage.completionGoal}
                     </p>
 
-                    {stage.modules.map((mod) => {
-                      const modExpanded = expandedModules.has(mod.id) || Boolean(search.trim());
-                      const modMastered = mod.topics.filter(
-                        (t) => topicProgress[t.id]?.status === 'mastered'
-                      ).length;
+                    <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+                      {stage.modules.map((mod) => {
+                        const modExpanded = expandedModules.has(mod.id) || Boolean(search.trim());
+                        const modMastered = mod.topics.filter(
+                          (t) => topicProgress[t.id]?.status === 'mastered'
+                        ).length;
 
-                      return (
-                        <div key={mod.id} className="border border-slate-800/70 rounded-lg bg-[#090F1B] overflow-hidden">
-                          <button
-                            type="button"
-                            onClick={() => toggleModule(mod.id)}
-                            className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-800/30 cursor-pointer"
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              {modExpanded ? (
-                                <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                              ) : (
-                                <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                              )}
-                              <span className="text-sm font-medium text-slate-200 truncate">{mod.title}</span>
-                            </div>
-                            <span className="text-xs font-mono tabular-nums text-slate-400 shrink-0">
-                              {modMastered}/{mod.topics.length}
-                            </span>
-                          </button>
+                        return (
+                          <div key={mod.id} className="py-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleModule(mod.id)}
+                              className="w-full py-2 flex items-center justify-between gap-4 text-left hover:text-[#F4F7FC] transition-colors cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                {modExpanded ? (
+                                  <ChevronDown className="w-3.5 h-3.5 text-[#748198] shrink-0" />
+                                ) : (
+                                  <ChevronRight className="w-3.5 h-3.5 text-[#748198] shrink-0" />
+                                )}
+                                <span className="text-sm font-medium text-[#F4F7FC] truncate">{mod.title}</span>
+                              </div>
+                              <span className="text-xs font-mono tabular-nums text-[#748198] shrink-0">
+                                {modMastered}/{mod.topics.length}
+                              </span>
+                            </button>
 
-                          {modExpanded && (
-                            <div className="border-t border-slate-800/60 divide-y divide-slate-800/50">
-                              {mod.topics.map((topic) => {
-                                const st = topicProgress[topic.id]?.status || 'not_started';
-                                const isSelected = selectedTopicId === topic.id;
-                                return (
-                                  <button
-                                    key={topic.id}
-                                    type="button"
-                                    onClick={() => setSelectedTopicId(topic.id)}
-                                    className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                                      isSelected ? 'bg-cyan-500/10' : 'hover:bg-slate-800/40'
-                                    }`}
-                                  >
-                                    <div className="flex items-center gap-2.5 min-w-0">
-                                      <span
-                                        className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                                          st === 'mastered'
-                                            ? 'border-emerald-500 bg-emerald-500/15 text-emerald-400'
-                                            : st === 'learning' || st === 'practicing'
-                                            ? 'border-cyan-500 text-cyan-400'
-                                            : st === 'needs_revision'
-                                            ? 'border-amber-500 text-amber-400'
-                                            : 'border-slate-700'
-                                        }`}
-                                      >
-                                        {st === 'mastered' && <Check className="w-2.5 h-2.5" />}
-                                      </span>
-                                      <div className="min-w-0">
-                                        <div className="text-xs sm:text-sm text-slate-100 truncate">
-                                          {topic.title}
-                                        </div>
-                                        <div className="text-[11px] text-slate-500">
-                                          {topic.difficulty} · {topic.priorityLabel}
-                                          {topic.isCustom ? ' · Edited/Custom' : ''}
+                            {modExpanded && (
+                              <div className="mt-2 pl-6 space-y-1">
+                                {mod.topics.map((topic) => {
+                                  const st = topicProgress[topic.id]?.status || 'not_started';
+                                  const isSelected = selectedTopicId === topic.id;
+                                  return (
+                                    <button
+                                      key={topic.id}
+                                      type="button"
+                                      onClick={() => setSelectedTopicId(topic.id)}
+                                      className={`w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-4 text-left transition-colors cursor-pointer ${
+                                        isSelected
+                                          ? 'bg-[#45D6F5]/[0.12] shadow-[inset_0_0_0_1px_rgba(69,214,245,0.28)]'
+                                          : 'hover:bg-white/[0.04]'
+                                      }`}
+                                    >
+                                      <div className="flex items-center gap-3 min-w-0">
+                                        <span
+                                          className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                                            st === 'mastered'
+                                              ? 'border-emerald-400 bg-emerald-400/15 text-emerald-400'
+                                              : st === 'learning'
+                                              ? 'border-[#45D6F5] text-[#45D6F5]'
+                                              : st === 'practicing'
+                                              ? 'border-[#5687FF] text-[#5687FF]'
+                                              : st === 'needs_revision'
+                                              ? 'border-amber-300 text-amber-300'
+                                              : 'border-white/20'
+                                          }`}
+                                        >
+                                          {st === 'mastered' && <Check className="w-2.5 h-2.5" />}
+                                        </span>
+                                        <div className="min-w-0">
+                                          <div className="text-sm text-[#F4F7FC] truncate">
+                                            {topic.title}
+                                          </div>
+                                          <div className="forge-meta">
+                                            {topic.difficulty} · {topic.priorityLabel}
+                                            {topic.isCustom ? ' · Custom' : ''}
+                                          </div>
                                         </div>
                                       </div>
-                                    </div>
-                                    <span className={`text-[11px] font-medium whitespace-nowrap shrink-0 ${getStatusColorClass(st)}`}>
-                                      {getStatusLabel(st)}
-                                    </span>
+                                      <span className={`text-xs font-medium whitespace-nowrap shrink-0 ${getStatusColorClass(st)}`}>
+                                        {getStatusLabel(st)}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                                <div className="pt-2 flex justify-end">
+                                  <button
+                                    type="button"
+                                    onClick={() => openAddTopicModal(stage.id, mod.id)}
+                                    className="text-xs text-[#748198] hover:text-[#45D6F5] transition-colors cursor-pointer"
+                                  >
+                                    + Add topic to {mod.title}
                                   </button>
-                                );
-                              })}
-                              <div className="px-4 py-2 flex justify-end">
-                                <button
-                                  type="button"
-                                  onClick={() => openAddTopicModal(stage.id, mod.id)}
-                                  className="text-xs text-slate-400 hover:text-cyan-400 cursor-pointer"
-                                >
-                                  + Add topic to {mod.title}
-                                </button>
+                                </div>
                               </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
@@ -482,40 +488,43 @@ export const RoadmapView: React.FC = () => {
 
         {/* Selected Topic Inspector */}
         {activeTopic && (
-          <aside className="xl:col-span-6 xl:sticky xl:top-20 rounded-2xl bg-[#0D1422] border border-slate-800/90 overflow-hidden">
-            <div className="px-6 py-5 border-b border-slate-800/80 flex items-start justify-between gap-4">
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                  <span className="text-cyan-400">{stages.find((s) => s.id === activeTopic.stageId)?.shortTitle}</span>
-                  <span>·</span>
+          <aside className="xl:col-span-6 xl:sticky xl:top-20 forge-card-hero rounded-2xl overflow-hidden">
+            <div className="px-6 py-6 border-b border-white/[0.08] flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#A4B0C2]">
+                  <span className="text-[#45D6F5] font-medium">
+                    {stages.find((s) => s.id === activeTopic.stageId)?.shortTitle}
+                  </span>
+                  <span className="text-[#748198]">·</span>
                   <span>{activeTopic.difficulty}</span>
-                  <span>·</span>
+                  <span className="text-[#748198]">·</span>
                   <span>{activeTopic.priorityLabel}</span>
                 </div>
-                <h2 className="text-xl font-bold text-white leading-snug">{activeTopic.title}</h2>
-                <div className="text-xs text-slate-500">
-                  Last studied: {formatDateShort(activeProgress?.lastStudiedAt)} · Time logged: {formatMinutes(activeProgress?.timeSpentMinutes || 0)}
+                <h2 className="forge-title">{activeTopic.title}</h2>
+                <div className="forge-meta tabular-nums">
+                  Last studied: {formatDateShort(activeProgress?.lastStudiedAt)} · Logged:{' '}
+                  {formatMinutes(activeProgress?.timeSpentMinutes || 0)}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedTopicId(null)}
-                className="p-1.5 text-slate-400 hover:text-white cursor-pointer shrink-0"
+                className="p-2 rounded-lg text-[#748198] hover:text-[#F4F7FC] hover:bg-white/[0.05] cursor-pointer shrink-0"
                 aria-label="Close topic details"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-6 max-h-[calc(100vh-140px)] overflow-y-auto">
+            <div className="p-6 space-y-6 max-h-[calc(100vh-160px)] overflow-y-auto">
               {/* Prerequisite warning */}
               {missingPrereqs.length > 0 && !skipPrereqConfirmed[activeTopic.id] && (
-                <div className="p-4 rounded-xl bg-amber-500/8 border border-amber-500/30 space-y-2">
+                <div className="p-4 rounded-xl bg-amber-400/10 border border-amber-300/30 space-y-2">
                   <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     Unfinished prerequisites
                   </div>
-                  <p className="text-xs text-slate-300">
+                  <p className="text-xs text-[#F4F7FC]/90 leading-relaxed">
                     Recommended before diving deep:{' '}
                     {missingPrereqs.map((mp, idx) => (
                       <React.Fragment key={mp.id}>
@@ -523,7 +532,7 @@ export const RoadmapView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSelectedTopicId(mp.id)}
-                          className="text-cyan-400 hover:underline cursor-pointer"
+                          className="text-[#45D6F5] hover:underline cursor-pointer"
                         >
                           {mp.title}
                         </button>
@@ -533,7 +542,7 @@ export const RoadmapView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSkipPrereqConfirmed((p) => ({ ...p, [activeTopic.id]: true }))}
-                    className="text-xs text-amber-300 hover:text-amber-200 underline cursor-pointer"
+                    className="text-xs text-amber-300 hover:underline cursor-pointer"
                   >
                     Skip prerequisite warning for now
                   </button>
@@ -542,12 +551,12 @@ export const RoadmapView: React.FC = () => {
 
               {/* Status & Confidence */}
               <div className="grid sm:grid-cols-2 gap-4">
-                <label className="space-y-1.5">
-                  <span className="text-xs font-medium text-slate-300">Learning status</span>
+                <label className="space-y-2">
+                  <span className="forge-label block">Learning status</span>
                   <select
                     value={activeProgress?.status || 'not_started'}
                     onChange={(e) => handleStatusChange(e.target.value as TopicStatus)}
-                    className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white"
+                    className="forge-input"
                   >
                     {STATUS_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>
@@ -557,10 +566,10 @@ export const RoadmapView: React.FC = () => {
                   </select>
                 </label>
 
-                <label className="space-y-1.5">
+                <label className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-300">Self-assessed confidence</span>
-                    <span className="font-mono tabular-nums text-cyan-400">
+                    <span className="forge-label">Self-assessed confidence</span>
+                    <span className="font-mono tabular-nums text-[#45D6F5]">
                       {activeProgress?.confidence || 0} / 5
                     </span>
                   </div>
@@ -573,7 +582,7 @@ export const RoadmapView: React.FC = () => {
                     onChange={(e) =>
                       saveTopicProgress(activeTopic.id, { confidence: Number(e.target.value) })
                     }
-                    className="w-full accent-cyan-500 mt-2"
+                    className="w-full accent-[#45D6F5] mt-3"
                   />
                 </label>
               </div>
@@ -582,22 +591,22 @@ export const RoadmapView: React.FC = () => {
                 <div className="text-xs text-emerald-400 font-medium">{savedFeedback}</div>
               )}
 
-              {/* Simple Explanation & Why */}
-              <div className="space-y-3 text-sm">
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Simple explanation</h3>
-                  <p className="text-slate-200 leading-relaxed">{activeTopic.explanation}</p>
+              {/* Explanation & Why */}
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <h3 className="forge-label">Simple explanation</h3>
+                  <p className="text-sm text-[#F4F7FC]/95 leading-relaxed">{activeTopic.explanation}</p>
                 </div>
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Why this topic matters</h3>
-                  <p className="text-slate-300 leading-relaxed">{activeTopic.whyItMatters}</p>
+                <div className="space-y-1">
+                  <h3 className="forge-label">Why this topic matters</h3>
+                  <p className="forge-body">{activeTopic.whyItMatters}</p>
                 </div>
               </div>
 
               {/* Subtopics */}
               <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Subtopics</h3>
-                <ul className="space-y-1.5 text-sm text-slate-300 list-disc pl-5">
+                <h3 className="forge-label">Subtopics</h3>
+                <ul className="space-y-1.5 text-sm text-[#A4B0C2] list-disc pl-5">
                   {activeTopic.subtopics.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
@@ -605,14 +614,14 @@ export const RoadmapView: React.FC = () => {
               </div>
 
               {/* Practical Exercises */}
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Practical coding exercises</h3>
-                  <span className="text-xs font-mono tabular-nums text-slate-400">
+                  <h3 className="forge-label">Practical coding exercises</h3>
+                  <span className="text-xs font-mono tabular-nums text-[#748198]">
                     {activeProgress?.completedExerciseIds.length || 0}/{activeTopic.exercises.length}
                   </span>
                 </div>
-                <div className="space-y-2">
+                <div className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
                   {activeTopic.exercises.map((ex, i) => {
                     const id = `ex-${i}`;
                     const done = activeProgress?.completedExerciseIds.includes(id) || false;
@@ -621,16 +630,16 @@ export const RoadmapView: React.FC = () => {
                         key={id}
                         type="button"
                         onClick={() => toggleExerciseItem(id)}
-                        className="w-full flex items-start gap-3 p-3 rounded-lg bg-[#070B14] border border-slate-800/80 text-left hover:border-slate-700 cursor-pointer"
+                        className="w-full flex items-start gap-3 py-3 text-left hover:bg-white/[0.02] transition-colors cursor-pointer"
                       >
                         <span
-                          className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                            done ? 'bg-cyan-500 border-cyan-500 text-slate-950' : 'border-slate-600'
+                          className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                            done ? 'bg-[#45D6F5] border-[#45D6F5] text-[#080D18]' : 'border-white/25'
                           }`}
                         >
                           {done && <Check className="w-3 h-3" />}
                         </span>
-                        <span className={`text-xs leading-relaxed ${done ? 'line-through text-slate-500' : 'text-slate-200'}`}>
+                        <span className={`text-sm leading-relaxed ${done ? 'line-through text-[#748198]' : 'text-[#F4F7FC]'}`}>
                           {ex}
                         </span>
                       </button>
@@ -640,20 +649,20 @@ export const RoadmapView: React.FC = () => {
               </div>
 
               {/* Mini Project */}
-              <div className="p-4 rounded-xl bg-[#070B14] border border-slate-800 space-y-1">
-                <h3 className="text-xs font-semibold text-cyan-400">Mini-project</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">{activeTopic.miniProject}</p>
+              <div className="p-4 rounded-xl forge-subsurface space-y-1">
+                <h3 className="text-xs font-semibold text-[#45D6F5]">Mini-project</h3>
+                <p className="text-sm text-[#A4B0C2] leading-relaxed">{activeTopic.miniProject}</p>
               </div>
 
-              {/* Mastery Checklist */}
-              <div className="space-y-2.5">
+              {/* Completion Checklist */}
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Completion checklist</h3>
-                  <span className="text-xs font-mono tabular-nums text-slate-400">
+                  <h3 className="forge-label">Completion checklist</h3>
+                  <span className="text-xs font-mono tabular-nums text-[#748198]">
                     {activeProgress?.completedChecklistIds.length || 0}/{activeTopic.checklist.length}
                   </span>
                 </div>
-                <div className="space-y-2">
+                <div className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
                   {activeTopic.checklist.map((item, i) => {
                     const id = `chk-${i}`;
                     const done = activeProgress?.completedChecklistIds.includes(id) || false;
@@ -662,16 +671,16 @@ export const RoadmapView: React.FC = () => {
                         key={id}
                         type="button"
                         onClick={() => toggleChecklistItem(id)}
-                        className="w-full flex items-start gap-3 p-3 rounded-lg bg-[#070B14] border border-slate-800/80 text-left hover:border-slate-700 cursor-pointer"
+                        className="w-full flex items-start gap-3 py-3 text-left hover:bg-white/[0.02] transition-colors cursor-pointer"
                       >
                         <span
-                          className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                            done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600'
+                          className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                            done ? 'bg-emerald-400 border-emerald-400 text-[#080D18]' : 'border-white/25'
                           }`}
                         >
                           {done && <Check className="w-3 h-3" />}
                         </span>
-                        <span className={`text-xs leading-relaxed ${done ? 'line-through text-slate-500' : 'text-slate-200'}`}>
+                        <span className={`text-sm leading-relaxed ${done ? 'line-through text-[#748198]' : 'text-[#F4F7FC]'}`}>
                           {item}
                         </span>
                       </button>
@@ -680,11 +689,11 @@ export const RoadmapView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Recommended Resources */}
+              {/* Official Resources */}
               {activeTopic.resources.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Official resources</h3>
-                  <div className="flex flex-wrap gap-3">
+                  <h3 className="forge-label">Official resources</h3>
+                  <div className="flex flex-wrap gap-4">
                     {activeTopic.resources.map((res) => {
                       const safe = sanitizeUrl(res.url);
                       if (!safe) return null;
@@ -694,7 +703,7 @@ export const RoadmapView: React.FC = () => {
                           href={safe}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#45D6F5] hover:underline"
                         >
                           {res.label}
                           <ExternalLink className="w-3 h-3" />
@@ -706,44 +715,42 @@ export const RoadmapView: React.FC = () => {
               )}
 
               {/* Log Study Time */}
-              <div className="flex items-center gap-3 pt-2 border-t border-slate-800/80">
-                <Clock className="w-4 h-4 text-slate-400 shrink-0" />
+              <div className="flex items-center gap-2 pt-4 border-t border-white/[0.08]">
+                <Clock className="w-4 h-4 text-[#748198] shrink-0" />
                 <input
                   type="number"
                   min={5}
                   max={360}
                   value={logMins}
                   onChange={(e) => setLogMins(Number(e.target.value))}
-                  className="w-20 px-2.5 py-1.5 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-white tabular-nums"
+                  className="forge-input w-20 text-xs tabular-nums"
                 />
-                <span className="text-xs text-slate-400">min</span>
+                <span className="forge-meta">min</span>
                 <button
                   type="button"
                   onClick={handleLogTopicTime}
-                  className="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-medium text-slate-200 hover:bg-slate-800 cursor-pointer"
+                  className="forge-btn-secondary forge-btn-sm ml-2"
                 >
                   Log session
                 </button>
               </div>
 
               {/* Personal Notes */}
-              <div className="space-y-2 pt-2 border-t border-slate-800/80">
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                  Personal notes & code takeaways
-                </label>
+              <div className="space-y-2 pt-4 border-t border-white/[0.08]">
+                <label className="forge-label block">Personal notes & code takeaways</label>
                 <textarea
                   rows={5}
                   value={notesDraft}
                   onChange={(e) => setNotesDraft(e.target.value)}
                   placeholder="Write your mental model, key error fixes, or commands you want to remember..."
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 resize-y"
+                  className="forge-input resize-y"
                 />
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                <div className="flex items-center justify-between gap-4 pt-2">
+                  <div className="flex items-center gap-4">
                     <button
                       type="button"
                       onClick={() => openEditTopicModal(activeTopic)}
-                      className="text-xs text-slate-400 hover:text-white cursor-pointer"
+                      className="text-xs text-[#A4B0C2] hover:text-[#F4F7FC] cursor-pointer"
                     >
                       Edit topic
                     </button>
@@ -751,7 +758,7 @@ export const RoadmapView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(activeTopic)}
-                        className="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs text-red-400 hover:underline cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Remove override
@@ -761,7 +768,7 @@ export const RoadmapView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleSaveNotes}
-                    className="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 cursor-pointer"
+                    className="forge-btn-primary forge-btn-sm"
                   >
                     Save notes
                   </button>
@@ -807,29 +814,29 @@ export const RoadmapView: React.FC = () => {
       {/* Add / Edit Topic Modal */}
       {topicModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center forge-backdrop p-4"
           role="dialog"
           aria-modal="true"
         >
           <form
             onSubmit={handleSubmitTopicModal}
-            className="w-full max-w-lg bg-[#0D1422] border border-slate-700 rounded-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg forge-modal rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="forge-heading">
                 {editingTopic ? 'Edit Topic' : 'Add Custom Roadmap Topic'}
               </h2>
               <button
                 type="button"
                 onClick={() => setTopicModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg text-[#748198] hover:text-[#F4F7FC] hover:bg-white/[0.05] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-4">
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Stage</span>
+                <span className="forge-label block">Stage</span>
                 <select
                   value={formStageId}
                   onChange={(e) => {
@@ -837,7 +844,7 @@ export const RoadmapView: React.FC = () => {
                     setFormStageId(e.target.value);
                     if (nextStage?.modules[0]) setFormModuleId(nextStage.modules[0].id);
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-white"
+                  className="forge-input text-xs"
                 >
                   {stages.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -847,11 +854,11 @@ export const RoadmapView: React.FC = () => {
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Module</span>
+                <span className="forge-label block">Module</span>
                 <select
                   value={formModuleId}
                   onChange={(e) => setFormModuleId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-white"
+                  className="forge-input text-xs"
                 >
                   {(stages.find((s) => s.id === formStageId)?.modules || []).map((m) => (
                     <option key={m.id} value={m.id}>
@@ -862,31 +869,31 @@ export const RoadmapView: React.FC = () => {
               </label>
             </div>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Topic title</span>
+              <span className="forge-label block">Topic title</span>
               <input
                 type="text"
                 required
                 value={formTitle}
                 onChange={(e) => setFormTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white"
+                className="forge-input"
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Simple explanation</span>
+              <span className="forge-label block">Simple explanation</span>
               <textarea
                 rows={3}
                 value={formExplanation}
                 onChange={(e) => setFormExplanation(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white"
+                className="forge-input"
               />
             </label>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-4">
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Difficulty</span>
+                <span className="forge-label block">Difficulty</span>
                 <select
                   value={formDiff}
                   onChange={(e) => setFormDiff(e.target.value as Difficulty)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-white"
+                  className="forge-input text-xs"
                 >
                   <option value="Beginner">Beginner</option>
                   <option value="Intermediate">Intermediate</option>
@@ -894,11 +901,11 @@ export const RoadmapView: React.FC = () => {
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Priority label</span>
+                <span className="forge-label block">Priority label</span>
                 <select
                   value={formPriority}
                   onChange={(e) => setFormPriority(e.target.value as PriorityLabel)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-white"
+                  className="forge-input text-xs"
                 >
                   {(['Essential', 'Important', 'Advanced', 'Optional', 'Project-based'] as PriorityLabel[]).map((p) => (
                     <option key={p} value={p}>
@@ -909,26 +916,19 @@ export const RoadmapView: React.FC = () => {
               </label>
             </div>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Mini-project idea</span>
+              <span className="forge-label block">Mini-project idea</span>
               <input
                 type="text"
                 value={formMiniProject}
                 onChange={(e) => setFormMiniProject(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white"
+                className="forge-input"
               />
             </label>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setTopicModalOpen(false)}
-                className="px-4 py-2 rounded-lg border border-slate-700 text-xs text-slate-300 cursor-pointer"
-              >
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setTopicModalOpen(false)} className="forge-btn-secondary forge-btn-sm">
                 Cancel
               </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 cursor-pointer"
-              >
+              <button type="submit" className="forge-btn-primary forge-btn-sm">
                 Save topic
               </button>
             </div>

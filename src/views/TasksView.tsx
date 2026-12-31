@@ -140,39 +140,35 @@ export const TasksView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Daily Tasks</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Flexible learning queue designed for {formatMinutes(profile.dailyMinutes)} daily sessions. No forced calendar deadlines.
+        <div className="space-y-1">
+          <h1 className="forge-title">Daily Tasks</h1>
+          <p className="forge-body">
+            Flexible learning queue for {formatMinutes(profile.dailyMinutes)} daily sessions · no forced calendar deadlines.
           </p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => updateProfile({ examModePaused: !profile.examModePaused })}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            className={
               profile.examModePaused
-                ? 'border-amber-500/50 bg-amber-500/10 text-amber-300'
-                : 'border-slate-700 text-slate-300 hover:bg-slate-800'
-            }`}
+                ? 'forge-btn-secondary border-amber-300/40 text-amber-300'
+                : 'forge-btn-secondary'
+            }
           >
             {profile.examModePaused ? (
               <>
-                <PlayCircle className="w-3.5 h-3.5" />
+                <PlayCircle className="w-4 h-4" />
                 Resume learning
               </>
             ) : (
               <>
-                <PauseCircle className="w-3.5 h-3.5" />
+                <PauseCircle className="w-4 h-4" />
                 Pause for exams
               </>
             )}
           </button>
-          <button
-            type="button"
-            onClick={openAdd}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 cursor-pointer whitespace-nowrap"
-          >
+          <button type="button" onClick={openAdd} className="forge-btn-primary">
             <Plus className="w-4 h-4" />
             Add task
           </button>
@@ -180,17 +176,17 @@ export const TasksView: React.FC = () => {
       </div>
 
       {profile.examModePaused && (
-        <div className="p-4 rounded-xl bg-amber-500/8 border border-amber-500/30 text-sm text-amber-200">
+        <div className="p-4 rounded-xl bg-amber-400/10 border border-amber-300/30 text-sm text-amber-200">
           Learning is paused for VTU examinations. Your roadmap, progress, and pending tasks are safely preserved until you resume.
         </div>
       )}
 
-      {/* Session Structure Card */}
-      <section className="p-5 rounded-xl bg-[#0D1422] border border-slate-800/80 space-y-4">
+      {/* Session Structure */}
+      <section className="forge-card rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-sm font-semibold text-white">Suggested Session Structure ({formatMinutes(totalBlockMins)})</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Adjust the split anytime to fit your day.</p>
+          <div className="space-y-1">
+            <h2 className="forge-heading">Session Structure ({formatMinutes(totalBlockMins)})</h2>
+            <p className="forge-meta">Adjust the split anytime to fit your day.</p>
           </div>
           <button
             type="button"
@@ -198,28 +194,30 @@ export const TasksView: React.FC = () => {
               setStructDraft(profile.sessionStructure);
               setEditingStructure((v) => !v);
             }}
-            className="text-xs text-cyan-400 hover:text-cyan-300 cursor-pointer"
+            className="text-xs font-medium text-[#45D6F5] hover:underline cursor-pointer"
           >
             {editingStructure ? 'Cancel' : 'Edit structure'}
           </button>
         </div>
 
         {!editingStructure ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { label: 'Understand concept', mins: profile.sessionStructure.concept },
               { label: 'Coding & implementation', mins: profile.sessionStructure.coding },
               { label: 'Testing & debugging', mins: profile.sessionStructure.debugging },
               { label: 'Notes & progress update', mins: profile.sessionStructure.notes },
             ].map((block) => (
-              <div key={block.label} className="p-3 rounded-lg bg-[#070B14] border border-slate-800/80">
-                <div className="text-lg font-bold font-mono tabular-nums text-cyan-400">{block.mins}m</div>
-                <div className="text-xs text-slate-400 mt-0.5">{block.label}</div>
+              <div key={block.label} className="p-4 rounded-xl forge-subsurface space-y-1">
+                <div className="font-display text-base font-semibold font-mono tabular-nums text-[#45D6F5]">
+                  {block.mins}m
+                </div>
+                <div className="forge-meta">{block.label}</div>
               </div>
             ))}
           </div>
         ) : (
-          <form onSubmit={handleSaveStructure} className="grid sm:grid-cols-5 gap-3 items-end">
+          <form onSubmit={handleSaveStructure} className="grid sm:grid-cols-5 gap-4 items-end">
             {(
               [
                 ['concept', 'Concept (m)'],
@@ -229,7 +227,7 @@ export const TasksView: React.FC = () => {
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="space-y-1">
-                <span className="text-xs text-slate-400">{label}</span>
+                <span className="forge-label block">{label}</span>
                 <input
                   type="number"
                   min={5}
@@ -238,42 +236,39 @@ export const TasksView: React.FC = () => {
                   onChange={(e) =>
                     setStructDraft((prev) => ({ ...prev, [key]: Number(e.target.value) }))
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white tabular-nums"
+                  className="forge-input tabular-nums"
                 />
               </label>
             ))}
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 cursor-pointer"
-            >
+            <button type="submit" className="forge-btn-primary">
               Save split
             </button>
           </form>
         )}
       </section>
 
-      {/* Single Primary Recommendation */}
+      {/* Recommended Next Task */}
       {recommended && !profile.examModePaused && (
-        <section className="p-5 rounded-xl bg-[#0D1422] border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="forge-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-xs text-cyan-400 font-medium">Recommended single next task</div>
-            <div className="text-base font-semibold text-white">{recommended.topic.title}</div>
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-[#45D6F5] font-medium">Recommended next task</div>
+            <div className="forge-heading">{recommended.topic.title}</div>
+            <div className="forge-meta">
               {recommended.stage.shortTitle} · {recommended.reason}
             </div>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => openTopic(recommended.topic.id)}
-              className="px-3.5 py-2 rounded-lg border border-slate-700 text-xs font-medium text-slate-200 hover:bg-slate-800 cursor-pointer"
+              className="forge-btn-secondary forge-btn-sm"
             >
               Open topic
             </button>
             <button
               type="button"
               onClick={handleAddRecommended}
-              className="px-3.5 py-2 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 text-xs font-medium hover:bg-cyan-500/25 cursor-pointer"
+              className="forge-btn-accent-soft forge-btn-sm"
             >
               Add to queue
             </button>
@@ -282,8 +277,8 @@ export const TasksView: React.FC = () => {
       )}
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 bg-[#0D1422] border border-slate-800 rounded-lg">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-1 p-1 forge-subsurface rounded-xl">
           {(
             [
               ['pending', `Pending (${pendingCount})`],
@@ -295,8 +290,10 @@ export const TasksView: React.FC = () => {
               key={val}
               type="button"
               onClick={() => setFilter(val)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                filter === val ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                filter === val
+                  ? 'bg-[#121E32] text-[#F4F7FC] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+                  : 'text-[#A4B0C2] hover:text-[#F4F7FC]'
               }`}
             >
               {label}
@@ -307,7 +304,7 @@ export const TasksView: React.FC = () => {
         <select
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value as 'all' | TaskCategory)}
-          className="px-3 py-2 rounded-lg bg-[#0D1422] border border-slate-800 text-xs text-slate-200"
+          className="forge-input w-auto text-xs"
         >
           <option value="all">All categories</option>
           {(Object.keys(CATEGORY_LABELS) as TaskCategory[]).map((k) => (
@@ -319,22 +316,22 @@ export const TasksView: React.FC = () => {
       </div>
 
       {/* Tasks List */}
-      <div className="rounded-xl bg-[#0D1422] border border-slate-800/80 divide-y divide-slate-800/70">
+      <div className="forge-card rounded-2xl divide-y divide-white/[0.06]">
         {filteredTasks.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <p className="text-sm text-slate-300">No tasks in this view yet.</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-[#F4F7FC]">No tasks in this view yet.</p>
+            <p className="forge-meta">
               Keep your queue focused: add one main learning task, one coding task, or one project task.
             </p>
           </div>
         ) : (
           filteredTasks.map((t) => (
-            <div key={t.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div key={t.id} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => updateTask(t.id, { completed: !t.completed })}
-                  className="mt-0.5 text-slate-400 hover:text-cyan-400 cursor-pointer shrink-0"
+                  className="mt-0.5 text-[#748198] hover:text-[#45D6F5] cursor-pointer shrink-0 transition-colors"
                   aria-label={t.completed ? 'Mark incomplete' : 'Mark complete'}
                 >
                   {t.completed ? (
@@ -343,20 +340,20 @@ export const TasksView: React.FC = () => {
                     <Circle className="w-4 h-4" />
                   )}
                 </button>
-                <div className="min-w-0">
-                  <div className={`text-sm font-medium ${t.completed ? 'line-through text-slate-500' : 'text-slate-100'}`}>
+                <div className="min-w-0 space-y-1">
+                  <div className={`text-sm font-medium ${t.completed ? 'line-through text-[#748198]' : 'text-[#F4F7FC]'}`}>
                     {t.title}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#748198]">
                     <span>{CATEGORY_LABELS[t.category]}</span>
                     <span>·</span>
                     <span
                       className={
                         t.priority === 'high'
-                          ? 'text-amber-400'
+                          ? 'text-amber-300'
                           : t.priority === 'low'
-                          ? 'text-slate-400'
-                          : 'text-cyan-400'
+                          ? 'text-[#748198]'
+                          : 'text-[#45D6F5]'
                       }
                     >
                       {t.priority} priority
@@ -368,7 +365,7 @@ export const TasksView: React.FC = () => {
                       est {t.estimatedMinutes}m{t.actualMinutes > 0 ? ` / actual ${t.actualMinutes}m` : ''}
                     </span>
                   </div>
-                  {t.notes && <p className="mt-1.5 text-xs text-slate-400">{t.notes}</p>}
+                  {t.notes && <p className="text-xs text-[#A4B0C2] pt-1">{t.notes}</p>}
                 </div>
               </div>
 
@@ -381,7 +378,7 @@ export const TasksView: React.FC = () => {
                         scheduledLabel: t.scheduledLabel === 'Next session' ? 'Later' : 'Next session',
                       })
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-700/80 text-xs text-slate-300 hover:bg-slate-800 cursor-pointer"
+                    className="forge-btn-secondary forge-btn-sm"
                     title="Reschedule task"
                   >
                     <RotateCcw className="w-3 h-3" />
@@ -391,7 +388,7 @@ export const TasksView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openEdit(t)}
-                  className="p-1.5 text-slate-400 hover:text-white cursor-pointer"
+                  className="p-2 rounded-lg text-[#748198] hover:text-[#F4F7FC] hover:bg-white/[0.05] cursor-pointer transition-colors"
                   aria-label="Edit task"
                 >
                   <Edit3 className="w-4 h-4" />
@@ -399,7 +396,7 @@ export const TasksView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(t)}
-                  className="p-1.5 text-slate-500 hover:text-red-400 cursor-pointer"
+                  className="p-2 rounded-lg text-[#748198] hover:text-red-400 hover:bg-white/[0.05] cursor-pointer transition-colors"
                   aria-label="Delete task"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -413,41 +410,41 @@ export const TasksView: React.FC = () => {
       {/* Add / Edit Task Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center forge-backdrop p-4"
           role="dialog"
           aria-modal="true"
         >
           <form
             onSubmit={handleSave}
-            className="w-full max-w-lg bg-[#0D1422] border border-slate-700 rounded-xl p-6 space-y-4"
+            className="w-full max-w-lg forge-modal rounded-2xl p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-white">{editing ? 'Edit Task' : 'New Task'}</h2>
+              <h2 className="forge-heading">{editing ? 'Edit Task' : 'New Task'}</h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg text-[#748198] hover:text-[#F4F7FC] hover:bg-white/[0.05] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Task title</span>
+              <span className="forge-label block">Task title</span>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white"
+                className="forge-input"
               />
             </label>
-            <div className="grid sm:grid-cols-3 gap-3">
+            <div className="grid sm:grid-cols-3 gap-4">
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Category</span>
+                <span className="forge-label block">Category</span>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as TaskCategory)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-white"
+                  className="forge-input text-xs"
                 >
                   {(Object.keys(CATEGORY_LABELS) as TaskCategory[]).map((k) => (
                     <option key={k} value={k}>
@@ -457,11 +454,11 @@ export const TasksView: React.FC = () => {
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Priority</span>
+                <span className="forge-label block">Priority</span>
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-white"
+                  className="forge-input text-xs"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -469,11 +466,11 @@ export const TasksView: React.FC = () => {
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">When</span>
+                <span className="forge-label block">When</span>
                 <select
                   value={scheduledLabel}
                   onChange={(e) => setScheduledLabel(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-white"
+                  className="forge-input text-xs"
                 >
                   <option value="Today">Today</option>
                   <option value="Next session">Next session</option>
@@ -482,51 +479,44 @@ export const TasksView: React.FC = () => {
                 </select>
               </label>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-4">
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Estimated minutes</span>
+                <span className="forge-label block">Estimated minutes</span>
                 <input
                   type="number"
                   min={1}
                   max={720}
                   value={estimatedMinutes}
                   onChange={(e) => setEstimatedMinutes(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white tabular-nums"
+                  className="forge-input tabular-nums"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Actual minutes spent</span>
+                <span className="forge-label block">Actual minutes spent</span>
                 <input
                   type="number"
                   min={0}
                   max={1440}
                   value={actualMinutes}
                   onChange={(e) => setActualMinutes(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white tabular-nums"
+                  className="forge-input tabular-nums"
                 />
               </label>
             </div>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Notes</span>
+              <span className="forge-label block">Notes</span>
               <textarea
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white"
+                className="forge-input"
               />
             </label>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-lg border border-slate-700 text-xs text-slate-300 cursor-pointer"
-              >
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setModalOpen(false)} className="forge-btn-secondary forge-btn-sm">
                 Cancel
               </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 cursor-pointer"
-              >
+              <button type="submit" className="forge-btn-primary forge-btn-sm">
                 Save task
               </button>
             </div>

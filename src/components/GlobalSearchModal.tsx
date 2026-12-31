@@ -67,52 +67,56 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onCl
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] bg-black/75 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] forge-backdrop p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Global search"
     >
       <div
-        className="w-full max-w-2xl bg-[#0D1422] border border-slate-700/80 rounded-xl overflow-hidden"
+        className="w-full max-w-2xl forge-modal rounded-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800">
-          <Search className="w-4 h-4 text-slate-400 shrink-0" />
+        <div className="flex items-center gap-3 px-6 py-4 border-b border-white/[0.08]">
+          <Search className="w-4 h-4 text-[#748198] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search roadmap topics, notes, projects, resources, or AI terms..."
-            className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
+            className="w-full bg-transparent text-sm text-[#F4F7FC] placeholder:text-[#748198] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg text-[#748198] hover:text-[#F4F7FC] hover:bg-white/[0.05] cursor-pointer"
             aria-label="Close search"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-800/80">
+        <div className="max-h-[60vh] overflow-y-auto divide-y divide-white/[0.06]">
           {!query.trim() && (
-            <div className="px-5 py-8 text-center text-sm text-slate-400">
-              Type to search across {allTopics.length} roadmap topics, {notes.length} notes, {projects.length} projects, {resources.length} resources, and {dictionary.length} glossary terms.
+            <div className="px-6 py-10 text-center text-sm text-[#A4B0C2]">
+              Search across <span className="tabular-nums text-[#F4F7FC]">{allTopics.length}</span> roadmap topics,{' '}
+              <span className="tabular-nums text-[#F4F7FC]">{notes.length}</span> notes,{' '}
+              <span className="tabular-nums text-[#F4F7FC]">{projects.length}</span> projects,{' '}
+              <span className="tabular-nums text-[#F4F7FC]">{resources.length}</span> resources, and{' '}
+              <span className="tabular-nums text-[#F4F7FC]">{dictionary.length}</span> glossary terms.
             </div>
           )}
 
           {query.trim() && totalMatches === 0 && (
-            <div className="px-5 py-8 text-center text-sm text-slate-400">
+            <div className="px-6 py-10 text-center text-sm text-[#A4B0C2]">
               No matching records found for “{query}”.
             </div>
           )}
 
           {results.topics.length > 0 && (
-            <div className="p-3">
-              <div className="px-2 pb-1.5 text-xs font-medium text-slate-400">Roadmap Topics</div>
+            <div className="p-4 space-y-1">
+              <div className="px-2 pb-1 text-xs font-medium text-[#748198]">Roadmap Topics</div>
               {results.topics.map((t) => (
                 <button
                   key={t.id}
@@ -121,13 +125,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onCl
                     openTopic(t.id);
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-left hover:bg-slate-800/70 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-4 px-3 py-2 rounded-lg text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <BookOpen className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <span className="text-sm text-slate-100 truncate">{t.title}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <BookOpen className="w-4 h-4 text-[#45D6F5] shrink-0" />
+                    <span className="text-sm text-[#F4F7FC] truncate">{t.title}</span>
                   </div>
-                  <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">
+                  <span className="text-xs text-[#748198] whitespace-nowrap shrink-0">
                     {STAGE_MAP[t.stageId]?.shortTitle || t.stageId}
                   </span>
                 </button>
@@ -136,8 +140,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onCl
           )}
 
           {results.notes.length > 0 && (
-            <div className="p-3">
-              <div className="px-2 pb-1.5 text-xs font-medium text-slate-400">Learning Notes</div>
+            <div className="p-4 space-y-1">
+              <div className="px-2 pb-1 text-xs font-medium text-[#748198]">Learning Notes</div>
               {results.notes.map((n) => (
                 <button
                   key={n.id}
@@ -146,21 +150,21 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onCl
                     setActiveNav('notes');
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-left hover:bg-slate-800/70 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-4 px-3 py-2 rounded-lg text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <FileText className="w-4 h-4 text-blue-400 shrink-0" />
-                    <span className="text-sm text-slate-100 truncate">{n.title}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <FileText className="w-4 h-4 text-[#5687FF] shrink-0" />
+                    <span className="text-sm text-[#F4F7FC] truncate">{n.title}</span>
                   </div>
-                  <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">{n.category}</span>
+                  <span className="text-xs text-[#748198] whitespace-nowrap shrink-0">{n.category}</span>
                 </button>
               ))}
             </div>
           )}
 
           {results.projects.length > 0 && (
-            <div className="p-3">
-              <div className="px-2 pb-1.5 text-xs font-medium text-slate-400">Projects</div>
+            <div className="p-4 space-y-1">
+              <div className="px-2 pb-1 text-xs font-medium text-[#748198]">Projects</div>
               {results.projects.map((p) => (
                 <button
                   key={p.id}
@@ -170,42 +174,42 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onCl
                     setActiveNav('projects');
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-left hover:bg-slate-800/70 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-4 px-3 py-2 rounded-lg text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <FolderKanban className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <span className="text-sm text-slate-100 truncate">{p.title}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <FolderKanban className="w-4 h-4 text-[#45D6F5] shrink-0" />
+                    <span className="text-sm text-[#F4F7FC] truncate">{p.title}</span>
                   </div>
-                  <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">{p.category}</span>
+                  <span className="text-xs text-[#748198] whitespace-nowrap shrink-0">{p.category}</span>
                 </button>
               ))}
             </div>
           )}
 
           {results.resources.length > 0 && (
-            <div className="p-3">
-              <div className="px-2 pb-1.5 text-xs font-medium text-slate-400">Resources</div>
+            <div className="p-4 space-y-1">
+              <div className="px-2 pb-1 text-xs font-medium text-[#748198]">Resources</div>
               {results.resources.map((r) => (
                 <a
                   key={r.id}
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-left hover:bg-slate-800/70 transition-colors"
+                  className="w-full flex items-center justify-between gap-4 px-3 py-2 rounded-lg text-left hover:bg-white/[0.05] transition-colors"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Library className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span className="text-sm text-slate-100 truncate">{r.title}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Library className="w-4 h-4 text-[#A4B0C2] shrink-0" />
+                    <span className="text-sm text-[#F4F7FC] truncate">{r.title}</span>
                   </div>
-                  <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">{r.category}</span>
+                  <span className="text-xs text-[#748198] whitespace-nowrap shrink-0">{r.category}</span>
                 </a>
               ))}
             </div>
           )}
 
           {results.dict.length > 0 && (
-            <div className="p-3">
-              <div className="px-2 pb-1.5 text-xs font-medium text-slate-400">AI Concepts Dictionary</div>
+            <div className="p-4 space-y-1">
+              <div className="px-2 pb-1 text-xs font-medium text-[#748198]">AI Concepts Dictionary</div>
               {results.dict.map((d) => (
                 <button
                   key={d.id}
@@ -214,10 +218,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onCl
                     setActiveNav('dictionary');
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-left hover:bg-slate-800/70 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-4 px-3 py-2 rounded-lg text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
                 >
-                  <span className="text-sm text-slate-100 truncate">{d.term}</span>
-                  <span className="text-xs text-slate-400 truncate max-w-[50%]">{d.simpleDef}</span>
+                  <span className="text-sm text-[#F4F7FC] truncate">{d.term}</span>
+                  <span className="text-xs text-[#748198] truncate max-w-[50%]">{d.simpleDef}</span>
                 </button>
               ))}
             </div>

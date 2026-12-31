@@ -36,17 +36,17 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       }
 
       return (
-        <div className="min-h-screen bg-[#070B14] text-slate-100 flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-[#0D1422] border border-slate-800 rounded-xl p-6 space-y-4">
-            <div className="flex items-center gap-3 text-amber-400">
+        <div className="min-h-screen forge-ambient-bg text-[#F4F7FC] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full forge-modal rounded-2xl p-6 space-y-4">
+            <div className="flex items-center gap-3 text-amber-300">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              <h1 className="text-lg font-semibold text-white">Something went wrong</h1>
+              <h1 className="forge-heading">Something went wrong</h1>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed break-words">{displayMsg}</p>
+            <p className="forge-body break-words">{displayMsg}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-medium text-sm hover:bg-cyan-400 transition-colors cursor-pointer"
+              className="forge-btn-primary"
             >
               <RefreshCw className="w-4 h-4" />
               Reload workspace

@@ -38,7 +38,6 @@ export const AnalyticsView: React.FC = () => {
     deleteWeeklyReview,
   } = useHQ();
 
-  // Weekly Review Draft
   const [label, setLabel] = useState(`Review — ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`);
   const [learned, setLearned] = useState('');
   const [built, setBuilt] = useState('');
@@ -179,10 +178,10 @@ export const AnalyticsView: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">Progress & Analytics</h1>
-        <p className="mt-1 text-sm text-slate-400">
-          All percentages are calculated strictly from your completed topics, checklists, logged sessions, and honest self-ratings.
+      <div className="space-y-1">
+        <h1 className="forge-title">Progress & Analytics</h1>
+        <p className="forge-body">
+          All percentages are calculated strictly from completed topics, checklists, logged sessions, and self-ratings.
         </p>
       </div>
 
@@ -196,52 +195,53 @@ export const AnalyticsView: React.FC = () => {
           { label: 'Revision backlog', val: String(summary.revisionBacklog) },
           { label: 'Avg confidence', val: `${summary.avgConfidence}/5` },
         ].map((k) => (
-          <div key={k.label} className="p-4 rounded-xl bg-[#0D1422] border border-slate-800/80">
-            <div className="text-xs text-slate-400">{k.label}</div>
-            <div className="text-xl font-bold font-mono tabular-nums text-white mt-0.5">{k.val}</div>
+          <div key={k.label} className="forge-card rounded-2xl p-4 space-y-1">
+            <div className="forge-meta">{k.label}</div>
+            <div className="font-display text-xl font-semibold font-mono tabular-nums text-[#F4F7FC]">{k.val}</div>
           </div>
         ))}
       </div>
 
       {/* Charts Split */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-[#0D1422] border border-slate-800/80 space-y-4">
-          <div>
-            <h2 className="text-base font-semibold text-white">Stage-wise Mastery (%)</h2>
-            <p className="text-xs text-slate-400">Calculated from topics explicitly marked Mastered after checklists.</p>
+        <div className="forge-card rounded-2xl p-6 space-y-4">
+          <div className="space-y-1">
+            <h2 className="forge-heading">Stage-wise Mastery (%)</h2>
+            <p className="forge-meta">Calculated from topics explicitly marked Mastered after checklists.</p>
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stageChartData}>
-                <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
-                <YAxis domain={[0, 100]} stroke="#64748b" fontSize={11} />
+                <XAxis dataKey="name" stroke="#748198" fontSize={12} tickLine={false} axisLine={{ stroke: 'rgba(255,255,255,0.08)' }} />
+                <YAxis domain={[0, 100]} stroke="#748198" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip
+                  cursor={{ fill: 'rgba(255,255,255,0.03)' }}
                   contentStyle={{
-                    backgroundColor: '#0D1422',
-                    borderColor: '#334155',
-                    borderRadius: '8px',
+                    backgroundColor: '#121E32',
+                    borderColor: 'rgba(255,255,255,0.12)',
+                    borderRadius: '10px',
                     fontSize: '12px',
-                    color: '#f8fafc',
+                    color: '#F4F7FC',
                   }}
                 />
-                <Bar dataKey="pct" fill="#06B6D4" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="pct" fill="#45D6F5" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="p-6 rounded-2xl bg-[#0D1422] border border-slate-800/80 space-y-4">
-          <div>
-            <h2 className="text-base font-semibold text-white">Self-Assessed Skill Radar</h2>
-            <p className="text-xs text-slate-400">Honest self-ratings (0–5), not automated test scores.</p>
+        <div className="forge-card rounded-2xl p-6 space-y-4">
+          <div className="space-y-1">
+            <h2 className="forge-heading">Self-Assessed Skill Radar</h2>
+            <p className="forge-meta">Honest self-ratings (0–5), not automated test scores.</p>
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={radarData}>
-                <PolarGrid stroke="#334155" />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                <PolarRadiusAxis domain={[0, 5]} tick={{ fill: '#475569', fontSize: 10 }} />
-                <Radar dataKey="score" stroke="#06B6D4" fill="#06B6D4" fillOpacity={0.28} />
+                <PolarGrid stroke="rgba(255,255,255,0.1)" />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: '#A4B0C2', fontSize: 12 }} />
+                <PolarRadiusAxis domain={[0, 5]} tick={{ fill: '#748198', fontSize: 10 }} axisLine={false} />
+                <Radar dataKey="score" stroke="#45D6F5" fill="#5687FF" fillOpacity={0.28} strokeWidth={2} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -249,14 +249,14 @@ export const AnalyticsView: React.FC = () => {
       </div>
 
       {/* Honest Self-Rating Sliders */}
-      <section className="p-6 rounded-2xl bg-[#0D1422] border border-slate-800/80 space-y-4">
-        <h2 className="text-base font-semibold text-white">Update Honest Skill Self-Ratings</h2>
+      <section className="forge-card rounded-2xl p-6 space-y-4">
+        <h2 className="forge-heading">Update Honest Skill Self-Ratings</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-4">
           {SKILL_CATEGORIES.map((cat) => (
-            <div key={cat.key} className="space-y-1">
+            <div key={cat.key} className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">{cat.label}</span>
-                <span className="font-mono tabular-nums text-cyan-400">
+                <span className="text-[#A4B0C2]">{cat.label}</span>
+                <span className="font-mono tabular-nums text-[#45D6F5]">
                   {profile.skillRatings[cat.key] || 0}/5
                 </span>
               </div>
@@ -267,7 +267,7 @@ export const AnalyticsView: React.FC = () => {
                 step={1}
                 value={profile.skillRatings[cat.key] || 0}
                 onChange={(e) => handleRatingChange(cat.key, Number(e.target.value))}
-                className="w-full accent-cyan-500"
+                className="w-full accent-[#45D6F5]"
               />
             </div>
           ))}
@@ -275,17 +275,13 @@ export const AnalyticsView: React.FC = () => {
       </section>
 
       {/* Weekly Review & Reflection */}
-      <section className="p-6 rounded-2xl bg-[#0D1422] border border-slate-800/80 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-white">Weekly Review & Reflection</h2>
-            <p className="text-xs text-slate-400">Record honest progress and generate your next manageable learning plan.</p>
+      <section className="forge-card rounded-2xl p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="forge-heading">Weekly Review & Reflection</h2>
+            <p className="forge-meta">Record honest progress and generate your next manageable learning plan.</p>
           </div>
-          <button
-            type="button"
-            onClick={handleGeneratePlan}
-            className="px-4 py-2 rounded-lg border border-cyan-500/50 bg-cyan-500/10 text-cyan-300 text-xs font-medium hover:bg-cyan-500/20 cursor-pointer whitespace-nowrap"
-          >
+          <button type="button" onClick={handleGeneratePlan} className="forge-btn-accent-soft forge-btn-sm">
             Generate My Next Learning Plan
           </button>
         </div>
@@ -296,76 +292,78 @@ export const AnalyticsView: React.FC = () => {
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             placeholder="Review title"
-            className="w-full max-w-sm px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white"
+            className="forge-input max-w-sm"
           />
           <div className="grid md:grid-cols-2 gap-4">
             <label className="space-y-1">
-              <span className="text-xs text-slate-400">1. What did I learn?</span>
-              <textarea rows={2} required value={learned} onChange={(e) => setLearned(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">1. What did I learn?</span>
+              <textarea rows={2} required value={learned} onChange={(e) => setLearned(e.target.value)} className="forge-input" />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-slate-400">2. What did I build?</span>
-              <textarea rows={2} value={built} onChange={(e) => setBuilt(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">2. What did I build?</span>
+              <textarea rows={2} value={built} onChange={(e) => setBuilt(e.target.value)} className="forge-input" />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-slate-400">3. What problems did I solve?</span>
-              <textarea rows={2} value={problemsSolved} onChange={(e) => setProblemsSolved(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">3. What problems did I solve?</span>
+              <textarea rows={2} value={problemsSolved} onChange={(e) => setProblemsSolved(e.target.value)} className="forge-input" />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-slate-400">4. What concepts are still unclear?</span>
-              <textarea rows={2} value={unclearConcepts} onChange={(e) => setUnclearConcepts(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">4. What concepts are still unclear?</span>
+              <textarea rows={2} value={unclearConcepts} onChange={(e) => setUnclearConcepts(e.target.value)} className="forge-input" />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-slate-400">5. What mistakes did I make?</span>
-              <textarea rows={2} value={mistakes} onChange={(e) => setMistakes(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">5. What mistakes did I make?</span>
+              <textarea rows={2} value={mistakes} onChange={(e) => setMistakes(e.target.value)} className="forge-input" />
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-slate-400">6. What should I revise?</span>
-              <textarea rows={2} value={toRevise} onChange={(e) => setToRevise(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">6. What should I revise?</span>
+              <textarea rows={2} value={toRevise} onChange={(e) => setToRevise(e.target.value)} className="forge-input" />
             </label>
           </div>
           <label className="block space-y-1">
-            <span className="text-xs text-slate-400">7. What is my next most important task?</span>
-            <input type="text" value={nextTask} onChange={(e) => setNextTask(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+            <span className="forge-label block">7. What is my next most important task?</span>
+            <input type="text" value={nextTask} onChange={(e) => setNextTask(e.target.value)} className="forge-input" />
           </label>
 
           {generatedPlan && (
-            <div className="p-4 rounded-xl bg-[#070B14] border border-cyan-500/30 space-y-1">
-              <div className="text-xs font-medium text-cyan-400">Recommended next learning plan</div>
-              <pre className="text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">{generatedPlan}</pre>
+            <div className="p-4 rounded-xl forge-card-active space-y-2">
+              <div className="text-xs font-medium text-[#45D6F5]">Recommended next learning plan</div>
+              <pre className="text-sm text-[#F4F7FC] whitespace-pre-wrap font-sans leading-relaxed">{generatedPlan}</pre>
             </div>
           )}
 
           <div className="flex justify-end">
-            <button type="submit" className="px-5 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 cursor-pointer">
+            <button type="submit" className="forge-btn-primary">
               Save review
             </button>
           </div>
         </form>
 
         {weeklyReviews.length > 0 && (
-          <div className="pt-4 border-t border-slate-800 space-y-3">
-            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Saved reflection history</h3>
-            {weeklyReviews.map((r) => (
-              <div key={r.id} className="p-4 rounded-xl bg-[#070B14] border border-slate-800 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-sm font-medium text-white">{r.label}</div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-slate-500">{formatDateShort(r.createdAt)}</span>
-                    <button
-                      type="button"
-                      onClick={() => deleteWeeklyReview(r.id)}
-                      className="text-slate-500 hover:text-red-400 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+          <div className="pt-6 border-t border-white/[0.08] space-y-4">
+            <h3 className="forge-label">Saved reflection history</h3>
+            <div className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
+              {weeklyReviews.map((r) => (
+                <div key={r.id} className="py-4 space-y-1">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="text-sm font-medium text-[#F4F7FC]">{r.label}</div>
+                    <div className="flex items-center gap-3">
+                      <span className="forge-meta">{formatDateShort(r.createdAt)}</span>
+                      <button
+                        type="button"
+                        onClick={() => deleteWeeklyReview(r.id)}
+                        className="p-1.5 rounded-lg text-[#748198] hover:text-red-400 hover:bg-white/[0.04] cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
+                  <p className="text-xs text-[#A4B0C2]">Learned: {r.learned}</p>
+                  {r.built && <p className="forge-meta">Built: {r.built}</p>}
+                  {r.nextTask && <p className="text-xs text-[#45D6F5]">Next: {r.nextTask}</p>}
                 </div>
-                <p className="text-xs text-slate-300">Learned: {r.learned}</p>
-                {r.built && <p className="text-xs text-slate-400">Built: {r.built}</p>}
-                {r.nextTask && <p className="text-xs text-cyan-400">Next: {r.nextTask}</p>}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
       </section>

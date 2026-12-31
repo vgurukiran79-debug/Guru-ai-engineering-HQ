@@ -87,71 +87,72 @@ export const DictionaryView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">AI Concepts Dictionary</h1>
-          <p className="mt-1 text-sm text-slate-400">
+        <div className="space-y-1">
+          <h1 className="forge-title">AI Concepts Dictionary</h1>
+          <p className="forge-body">
             Plain-English and technical definitions for core AI engineering terms. Fully editable.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openAdd}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 cursor-pointer whitespace-nowrap shrink-0"
-        >
+        <button type="button" onClick={openAdd} className="forge-btn-primary">
           <Plus className="w-4 h-4" />
           Add concept
         </button>
       </div>
 
       <div className="relative max-w-md">
-        <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#748198] absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search AI concepts..."
-          className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#0D1422] border border-slate-800 text-sm text-white"
+          className="forge-input pl-10"
         />
       </div>
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-4 rounded-xl bg-[#0D1422] border border-slate-800/80 divide-y divide-slate-800/60 max-h-[68vh] overflow-y-auto">
+        <div className="lg:col-span-4 forge-card rounded-2xl divide-y divide-white/[0.06] max-h-[68vh] overflow-y-auto">
           {filtered.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-500">No concepts match your search.</div>
+            <div className="p-6 text-center forge-meta">No concepts match your search.</div>
           ) : (
-            filtered.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setSelectedId(d.id)}
-                className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
-                  active?.id === d.id ? 'bg-cyan-500/10' : 'hover:bg-slate-800/40'
-                }`}
-              >
-                <div className={`text-sm font-medium ${active?.id === d.id ? 'text-cyan-300' : 'text-slate-100'}`}>
-                  {d.term}
-                </div>
-                <div className="text-xs text-slate-500 line-clamp-1 mt-0.5">{d.simpleDef}</div>
-              </button>
-            ))
+            filtered.map((d) => {
+              const isSelected = active?.id === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setSelectedId(d.id)}
+                  className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#45D6F5]/[0.12] shadow-[inset_0_0_0_1px_rgba(69,214,245,0.22)]'
+                      : 'hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <div className={`text-sm font-medium ${isSelected ? 'text-[#45D6F5]' : 'text-[#F4F7FC]'}`}>
+                    {d.term}
+                  </div>
+                  <div className="forge-meta line-clamp-1 mt-0.5">{d.simpleDef}</div>
+                </button>
+              );
+            })
           )}
         </div>
 
         <div className="lg:col-span-8">
           {active ? (
-            <div className="p-6 rounded-2xl bg-[#0D1422] border border-slate-800/90 space-y-5">
-              <div className="flex items-start justify-between gap-4 border-b border-slate-800/80 pb-4">
-                <div>
-                  <div className="text-xs text-cyan-400 font-medium">
+            <div className="forge-card-hero rounded-2xl p-6 space-y-6">
+              <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-4">
+                <div className="space-y-1">
+                  <div className="text-xs text-[#45D6F5] font-medium">
                     {stages.find((s) => s.id === active.stageId)?.shortTitle || 'Core Concept'}
                   </div>
-                  <h2 className="text-2xl font-bold text-white mt-0.5">{active.term}</h2>
+                  <h2 className="forge-title">{active.term}</h2>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => openEdit(active)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-200 hover:bg-slate-800 cursor-pointer"
+                    className="forge-btn-secondary forge-btn-sm"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Edit
@@ -159,7 +160,7 @@ export const DictionaryView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(active)}
-                    className="p-1.5 text-slate-500 hover:text-red-400 cursor-pointer"
+                    className="p-2 rounded-lg text-[#748198] hover:text-red-400 hover:bg-white/[0.05] cursor-pointer"
                     aria-label="Delete concept"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -167,31 +168,31 @@ export const DictionaryView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-4 text-sm">
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Simple definition</h3>
-                  <p className="text-slate-100 leading-relaxed">{active.simpleDef}</p>
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <h3 className="forge-label">Simple definition</h3>
+                  <p className="text-sm text-[#F4F7FC] leading-relaxed">{active.simpleDef}</p>
                 </div>
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Technical definition</h3>
-                  <p className="text-slate-300 leading-relaxed">{active.technicalDef}</p>
+                <div className="space-y-1">
+                  <h3 className="forge-label">Technical definition</h3>
+                  <p className="forge-body">{active.technicalDef}</p>
                 </div>
                 {active.example && (
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Real-world example</h3>
-                    <p className="text-slate-300 leading-relaxed">{active.example}</p>
+                  <div className="space-y-1">
+                    <h3 className="forge-label">Real-world example</h3>
+                    <p className="forge-body">{active.example}</p>
                   </div>
                 )}
                 {active.whyItMatters && (
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Why it matters</h3>
-                    <p className="text-slate-300 leading-relaxed">{active.whyItMatters}</p>
+                  <div className="space-y-1">
+                    <h3 className="forge-label">Why it matters</h3>
+                    <p className="forge-body">{active.whyItMatters}</p>
                   </div>
                 )}
                 {active.relatedConcepts.length > 0 && (
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Related concepts</h3>
-                    <div className="flex flex-wrap gap-3">
+                  <div className="space-y-2">
+                    <h3 className="forge-label">Related concepts</h3>
+                    <div className="flex flex-wrap gap-4">
                       {active.relatedConcepts.map((rc) => {
                         const match = dictionary.find((d) => d.term.toLowerCase() === rc.toLowerCase());
                         return match ? (
@@ -199,12 +200,12 @@ export const DictionaryView: React.FC = () => {
                             key={rc}
                             type="button"
                             onClick={() => setSelectedId(match.id)}
-                            className="text-xs text-cyan-400 hover:underline cursor-pointer"
+                            className="text-xs font-medium text-[#45D6F5] hover:underline cursor-pointer"
                           >
                             {rc}
                           </button>
                         ) : (
-                          <span key={rc} className="text-xs text-slate-400">
+                          <span key={rc} className="forge-meta">
                             {rc}
                           </span>
                         );
@@ -213,15 +214,15 @@ export const DictionaryView: React.FC = () => {
                   </div>
                 )}
                 {active.personalNotes && (
-                  <div className="p-4 rounded-xl bg-[#070B14] border border-slate-800">
-                    <h3 className="text-xs font-semibold text-cyan-400 mb-1">Your personal notes</h3>
-                    <p className="text-xs text-slate-300 whitespace-pre-wrap">{active.personalNotes}</p>
+                  <div className="p-4 rounded-xl forge-subsurface space-y-1">
+                    <h3 className="text-xs font-semibold text-[#45D6F5]">Your personal notes</h3>
+                    <p className="forge-body whitespace-pre-wrap">{active.personalNotes}</p>
                   </div>
                 )}
               </div>
             </div>
           ) : (
-            <div className="p-10 rounded-xl bg-[#0D1422] border border-slate-800 text-center text-sm text-slate-400">
+            <div className="forge-card rounded-2xl p-10 text-center forge-body">
               Select a concept to view its definition.
             </div>
           )}
@@ -229,51 +230,53 @@ export const DictionaryView: React.FC = () => {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
-          <form onSubmit={handleSave} className="w-full max-w-xl bg-[#0D1422] border border-slate-700 rounded-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center forge-backdrop p-4" role="dialog" aria-modal="true">
+          <form onSubmit={handleSave} className="w-full max-w-xl forge-modal rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-white">{editing ? 'Edit Concept' : 'New AI Concept'}</h2>
-              <button type="button" onClick={() => setModalOpen(false)} className="p-1 text-slate-400 hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+              <h2 className="forge-heading">{editing ? 'Edit Concept' : 'New AI Concept'}</h2>
+              <button type="button" onClick={() => setModalOpen(false)} className="p-1.5 rounded-lg text-[#748198] hover:text-[#F4F7FC] hover:bg-white/[0.05] cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-4">
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Term</span>
-                <input type="text" required value={term} onChange={(e) => setTerm(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+                <span className="forge-label block">Term</span>
+                <input type="text" required value={term} onChange={(e) => setTerm(e.target.value)} className="forge-input" />
               </label>
               <label className="space-y-1">
-                <span className="text-xs text-slate-400">Related stage</span>
-                <select value={stageId} onChange={(e) => setStageId(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-white">
+                <span className="forge-label block">Related stage</span>
+                <select value={stageId} onChange={(e) => setStageId(e.target.value)} className="forge-input text-xs">
                   {stages.map((s) => <option key={s.id} value={s.id}>{s.shortTitle}</option>)}
                 </select>
               </label>
             </div>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Simple definition</span>
-              <textarea rows={2} required value={simpleDef} onChange={(e) => setSimpleDef(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">Simple definition</span>
+              <textarea rows={2} required value={simpleDef} onChange={(e) => setSimpleDef(e.target.value)} className="forge-input" />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Technical definition</span>
-              <textarea rows={2} required value={technicalDef} onChange={(e) => setTechnicalDef(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">Technical definition</span>
+              <textarea rows={2} required value={technicalDef} onChange={(e) => setTechnicalDef(e.target.value)} className="forge-input" />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Real-world example</span>
-              <input type="text" value={example} onChange={(e) => setExample(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">Real-world example</span>
+              <input type="text" value={example} onChange={(e) => setExample(e.target.value)} className="forge-input" />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Why it matters</span>
-              <input type="text" value={whyItMatters} onChange={(e) => setWhyItMatters(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">Why it matters</span>
+              <input type="text" value={whyItMatters} onChange={(e) => setWhyItMatters(e.target.value)} className="forge-input" />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Related concepts (comma separated)</span>
-              <input type="text" value={relatedStr} onChange={(e) => setRelatedStr(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">Related concepts (comma separated)</span>
+              <input type="text" value={relatedStr} onChange={(e) => setRelatedStr(e.target.value)} className="forge-input" />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs text-slate-400">Personal notes</span>
-              <textarea rows={2} value={personalNotes} onChange={(e) => setPersonalNotes(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white" />
+              <span className="forge-label block">Personal notes</span>
+              <textarea rows={2} value={personalNotes} onChange={(e) => setPersonalNotes(e.target.value)} className="forge-input" />
             </label>
-            <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-lg border border-slate-700 text-xs text-slate-300 cursor-pointer">Cancel</button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 cursor-pointer">Save</button>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setModalOpen(false)} className="forge-btn-secondary forge-btn-sm">Cancel</button>
+              <button type="submit" className="forge-btn-primary forge-btn-sm">Save</button>
             </div>
           </form>
         </div>

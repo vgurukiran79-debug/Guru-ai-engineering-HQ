@@ -3,6 +3,7 @@ import { ArrowRight, Check, Circle, Clock, Plus, Trash2 } from 'lucide-react';
 import { useHQ } from '../context/HQContext';
 import {
   findRecommendedNextTopic,
+  formatDateShort,
   formatHours,
   formatMinutes,
   getStatusColorClass,
@@ -10,7 +11,15 @@ import {
   MOTIVATION_QUOTES,
   todayDateStr,
 } from '../lib/hqUtils';
-import { TaskCategory } from '../types/hq';
+import { ProjectStatus, TaskCategory } from '../types/hq';
+
+const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  planning: 'Planning',
+  in_progress: 'In Progress',
+  testing: 'Testing',
+  completed: 'Completed',
+  paused: 'Paused',
+};
 
 export const DashboardView: React.FC = () => {
   const {
@@ -24,6 +33,7 @@ export const DashboardView: React.FC = () => {
     studySessions,
     openTopic,
     setActiveNav,
+    setSelectedProjectId,
     addTask,
     updateTask,
     deleteTask,
@@ -103,6 +113,21 @@ export const DashboardView: React.FC = () => {
   const resumeStage = resumeTopic ? stages.find((s) => s.id === resumeTopic.stageId) : null;
   const resumeModule = resumeStage?.modules.find((m) => m.id === resumeTopic?.moduleId);
 
+  const currentProject = useMemo(() => {
+    return (
+      projects.find((p) => p.status === 'in_progress' || p.status === 'testing') ||
+      projects.find((p) => p.isFlagship) ||
+      projects[0] ||
+      null
+    );
+  }, [projects]);
+
+  const recentActivity = useMemo(() => {
+    return [...studySessions]
+      .sort((a, b) => new Date(b.createdAt || b.sessionDate).getTime() - new Date(a.createdAt || a.sessionDate).getTime())
+      .slice(0, 4);
+  }, [studySessions]);
+
   const todayTasks = useMemo(() => {
     const main = tasks.find((t) => t.category === 'main' && !t.completed) || tasks.find((t) => t.category === 'main');
     const coding = tasks.find((t) => t.category === 'coding' && !t.completed) || tasks.find((t) => t.category === 'coding');
@@ -147,298 +172,462 @@ export const DashboardView: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      {/* Welcome & Local-Mode Transparency */}
+      {/* Top Section: Greeting, current stage, primary action */}
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+        <div className="space-y-2">
+          <h1 className="forge-title">
             Welcome back, {profile.name}.
           </h1>
-          <p className="mt-1.5 text-sm text-slate-400">
-            Your journey to becoming an Applied AI Engineer continues.
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-[#A4B0C2]">
+            <span>
+              Stage {recommended?.stage.stageNumber ?? 0}
+              {recommended?.stage.shortTitle ? ` · ${recommended.stage.shortTitle}` : ''}
+            </span>
+            <span aria-hidden="true" className="text-[#748198]">·</span>
+            <span className="tabular-nums">{formatMinutes(profile.dailyMinutes)} daily focus</span>
+            {!isCloudMode && (
+              <>
+                <span aria-hidden="true" className="text-[#748198]">·</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveNav('settings')}
+                  className="text-amber-300 hover:underline cursor-pointer"
+                >
+                  Local mode
+                </button>
+              </>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          {!isCloudMode && (
-            <button
-              type="button"
-              onClick={() => setActiveNav('settings')}
-              className="text-xs text-amber-400 hover:text-amber-300 cursor-pointer whitespace-nowrap"
-            >
-              Local mode — enable cloud sync
-            </button>
-          )}
+
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setShowLogSession((v) => !v)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-700/90 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="forge-btn-secondary"
           >
-            <Clock className="w-3.5 h-3.5 text-cyan-400" />
-            Log Study Time
+            <Clock className="w-4 h-4 text-[#45D6F5]" />
+            Log Time
           </button>
+          {resumeTopic && (
+            <button
+              type="button"
+              onClick={() => openTopic(resumeTopic.id)}
+              className="forge-btn-primary"
+            >
+              Continue Learning
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </section>
 
       {showLogSession && (
         <form
           onSubmit={handleQuickLogSession}
-          className="p-5 rounded-xl bg-[#0D1422] border border-slate-800 flex flex-col sm:flex-row gap-3 items-end"
+          className="forge-card rounded-2xl p-6 flex flex-col sm:flex-row gap-4 items-end"
         >
-          <label className="w-full sm:w-32 space-y-1">
-            <span className="text-xs text-slate-400">Minutes</span>
+          <label className="w-full sm:w-32 space-y-2">
+            <span className="forge-label block">Minutes</span>
             <input
               type="number"
               min={1}
               max={720}
               value={sessionMinutes}
               onChange={(e) => setSessionMinutes(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white tabular-nums"
+              className="forge-input tabular-nums"
             />
           </label>
-          <label className="w-full flex-1 space-y-1">
-            <span className="text-xs text-slate-400">What did you study or build?</span>
+          <label className="w-full flex-1 space-y-2">
+            <span className="forge-label block">What did you study or build?</span>
             <input
               type="text"
               value={sessionNote}
               onChange={(e) => setSessionNote(e.target.value)}
               placeholder={`e.g. Practiced ${resumeTopic?.title || 'Python functions'}`}
-              className="w-full px-3 py-2 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white"
+              className="forge-input"
             />
           </label>
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-sm hover:bg-cyan-400 cursor-pointer whitespace-nowrap"
-          >
+          <button type="submit" className="forge-btn-primary w-full sm:w-auto">
             Save session
           </button>
         </form>
       )}
 
-      {/* Continue Learning Hero Anchor */}
-      {resumeTopic && resumeStage && (
-        <section className="p-6 sm:p-7 rounded-2xl bg-[#0D1422] border border-slate-800/90 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-              <span className="text-cyan-400 font-medium">{resumeStage.shortTitle}</span>
-              <span aria-hidden="true">·</span>
-              <span>{resumeModule?.title || 'Core module'}</span>
-              <span aria-hidden="true">·</span>
-              <span className={getStatusColorClass(topicProgress[resumeTopic.id]?.status || 'not_started')}>
-                {getStatusLabel(topicProgress[resumeTopic.id]?.status || 'not_started')}
-              </span>
+      {/* Progress Section: 4 balanced command-center metrics */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="forge-card rounded-2xl p-6 space-y-4">
+          <div className="space-y-1">
+            <div className="forge-label">Overall learning progress</div>
+            <div className="font-display text-2xl font-semibold text-[#F4F7FC] tabular-nums">
+              {metrics.overallPct}%
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              {resumeTopic.title}
-            </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">{resumeTopic.explanation}</p>
-            {recommended && recommended.topic.id !== resumeTopic.id && (
-              <p className="text-xs text-slate-400 pt-1">
-                Next recommended:{' '}
-                <button
-                  type="button"
-                  onClick={() => openTopic(recommended.topic.id)}
-                  className="text-cyan-400 hover:underline cursor-pointer"
-                >
-                  {recommended.topic.title}
-                </button>{' '}
-                ({recommended.reason})
-              </p>
-            )}
           </div>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => openTopic(resumeTopic.id)}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-sm hover:bg-cyan-400 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              Continue Learning
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveNav('roadmap')}
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-slate-700 text-sm font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              View Roadmap
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* Honest Progress Metrics Row */}
-      <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-        {[
-          { label: 'Overall progress', value: `${metrics.overallPct}%`, sub: `${metrics.mastered} / ${metrics.coreTotal} core` },
-          { label: 'Skills mastered', value: String(metrics.mastered), sub: `${metrics.revision} need revision` },
-          { label: 'Currently learning', value: String(metrics.learning), sub: 'Active topics' },
-          { label: 'Projects done', value: String(metrics.projectsDone), sub: `${metrics.projectsActive} in progress` },
-          { label: 'Hours recorded', value: `${formatHours(metrics.totalMinutes)}h`, sub: `${studySessions.length} sessions` },
-          { label: 'Current stage', value: `Stage ${recommended?.stage.stageNumber ?? 0}`, sub: recommended?.stage.shortTitle || 'Setup' },
-        ].map((stat) => (
-          <div key={stat.label} className="p-4 rounded-xl bg-[#0D1422] border border-slate-800/80 space-y-1">
-            <div className="text-xs text-slate-400">{stat.label}</div>
-            <div className="text-xl font-bold text-white font-mono tabular-nums">{stat.value}</div>
-            <div className="text-[11px] text-slate-500 tabular-nums">{stat.sub}</div>
-          </div>
-        ))}
-      </section>
-
-      {/* Today's Focus + Weekly Summary Split */}
-      <section className="grid lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2 p-6 rounded-2xl bg-[#0D1422] border border-slate-800/80 space-y-5">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-base font-semibold text-white">Today's Focus</h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Target {formatMinutes(profile.dailyMinutes)} daily — {profile.sessionStructure.concept}m concept · {profile.sessionStructure.coding}m coding · {profile.sessionStructure.debugging}m debug · {profile.sessionStructure.notes}m notes
-              </p>
+          <div className="space-y-2">
+            <div className="forge-progress-track">
+              <div className="forge-progress-fill" style={{ width: `${metrics.overallPct}%` }} />
             </div>
-            <button
-              type="button"
-              onClick={() => setShowAddTask((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-medium text-slate-200 hover:bg-slate-800 cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add task
-            </button>
-          </div>
-
-          {showAddTask && (
-            <form onSubmit={handleQuickAddTask} className="p-4 rounded-xl bg-[#070B14] border border-slate-800 space-y-3">
-              <input
-                type="text"
-                value={newTaskTitle}
-                onChange={(e) => setNewTaskTitle(e.target.value)}
-                placeholder="Write one focused task..."
-                className="w-full px-3 py-2 rounded-lg bg-[#0D1422] border border-slate-700 text-sm text-white"
-              />
-              <div className="flex flex-wrap items-center gap-3">
-                <select
-                  value={newTaskCategory}
-                  onChange={(e) => setNewTaskCategory(e.target.value as TaskCategory)}
-                  className="px-3 py-2 rounded-lg bg-[#0D1422] border border-slate-700 text-xs text-white"
-                >
-                  <option value="main">Main learning task</option>
-                  <option value="coding">Coding task</option>
-                  <option value="project">Project task</option>
-                  <option value="exercise">Exercise</option>
-                </select>
-                <input
-                  type="number"
-                  min={5}
-                  max={360}
-                  value={newTaskMinutes}
-                  onChange={(e) => setNewTaskMinutes(Number(e.target.value))}
-                  className="w-24 px-3 py-2 rounded-lg bg-[#0D1422] border border-slate-700 text-xs text-white tabular-nums"
-                />
-                <span className="text-xs text-slate-400">min</span>
-                <button
-                  type="submit"
-                  className="ml-auto px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 cursor-pointer"
-                >
-                  Save task
-                </button>
-              </div>
-            </form>
-          )}
-
-          <div className="divide-y divide-slate-800/80">
-            {[
-              { label: 'Main learning task', task: todayTasks.main, cat: 'main' as TaskCategory },
-              { label: 'Coding task', task: todayTasks.coding, cat: 'coding' as TaskCategory },
-              { label: 'Project task', task: todayTasks.project, cat: 'project' as TaskCategory },
-            ].map(({ label, task, cat }) => (
-              <div key={cat} className="py-3.5 flex items-center justify-between gap-4">
-                <div className="flex items-start gap-3 min-w-0">
-                  {task ? (
-                    <button
-                      type="button"
-                      onClick={() => updateTask(task.id, { completed: !task.completed })}
-                      className="mt-0.5 text-slate-400 hover:text-cyan-400 cursor-pointer shrink-0"
-                      aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
-                    >
-                      {task.completed ? (
-                        <Check className="w-4 h-4 text-emerald-400" />
-                      ) : (
-                        <Circle className="w-4 h-4" />
-                      )}
-                    </button>
-                  ) : (
-                    <Circle className="w-4 h-4 mt-0.5 text-slate-700 shrink-0" />
-                  )}
-                  <div className="min-w-0">
-                    <div className="text-xs text-slate-500">{label}</div>
-                    {task ? (
-                      <div className={`text-sm mt-0.5 ${task.completed ? 'line-through text-slate-500' : 'text-slate-100'}`}>
-                        {task.title}
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNewTaskCategory(cat);
-                          setShowAddTask(true);
-                        }}
-                        className="text-sm text-cyan-400/90 hover:text-cyan-300 mt-0.5 cursor-pointer"
-                      >
-                        Add a {label.toLowerCase()}
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {task && (
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-xs font-mono tabular-nums text-slate-400">
-                      {task.estimatedMinutes}m
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => deleteTask(task.id)}
-                      className="p-1 text-slate-500 hover:text-red-400 cursor-pointer"
-                      aria-label="Delete task"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-2 flex justify-end">
-            <button
-              type="button"
-              onClick={() => setActiveNav('tasks')}
-              className="text-xs font-medium text-cyan-400 hover:text-cyan-300 cursor-pointer"
-            >
-              Manage all tasks ({tasks.length}) →
-            </button>
+            <div className="forge-meta tabular-nums">
+              {metrics.mastered} of {metrics.coreTotal} core topics
+            </div>
           </div>
         </div>
 
-        {/* Weekly Summary & Reminder */}
-        <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-[#0D1422] border border-slate-800/80 space-y-4">
-            <h2 className="text-base font-semibold text-white">Recent 7-Day Summary</h2>
-            <div className="divide-y divide-slate-800/70 text-sm">
+        <div className="forge-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-1">
+            <div className="forge-label">Skills mastered</div>
+            <div className="font-display text-2xl font-semibold text-[#F4F7FC] tabular-nums">
+              {metrics.mastered}
+            </div>
+          </div>
+          <div className="forge-meta tabular-nums">
+            {metrics.learning} active · {metrics.revision} to revise
+          </div>
+        </div>
+
+        <div className="forge-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-1">
+            <div className="forge-label">Active projects</div>
+            <div className="font-display text-2xl font-semibold text-[#F4F7FC] tabular-nums">
+              {metrics.projectsActive}
+            </div>
+          </div>
+          <div className="forge-meta tabular-nums">
+            {metrics.projectsDone} completed · {projects.length} total
+          </div>
+        </div>
+
+        <div className="forge-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-1">
+            <div className="forge-label">Total learning hours</div>
+            <div className="font-display text-2xl font-semibold text-[#F4F7FC] tabular-nums">
+              {formatHours(metrics.totalMinutes)}h
+            </div>
+          </div>
+          <div className="forge-meta tabular-nums">
+            {studySessions.length} sessions recorded
+          </div>
+        </div>
+      </section>
+
+      {/* Main Workspace Grid */}
+      <section className="grid lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Continue Learning + Today's Focus */}
+        <div className="lg:col-span-7 space-y-6">
+          {resumeTopic && resumeStage && (
+            <div className="forge-card-hero rounded-2xl p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#45D6F5]">Continue learning</span>
+                <span className={`text-xs font-medium ${getStatusColorClass(topicProgress[resumeTopic.id]?.status || 'not_started')}`}>
+                  {getStatusLabel(topicProgress[resumeTopic.id]?.status || 'not_started')}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="forge-heading">{resumeTopic.title}</h2>
+                <p className="forge-body">{resumeTopic.explanation}</p>
+              </div>
+
+              <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="forge-meta">
+                  {resumeStage.shortTitle} · {resumeModule?.title || 'Core module'}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveNav('roadmap')}
+                    className="forge-btn-secondary forge-btn-sm"
+                  >
+                    Roadmap
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openTopic(resumeTopic.id)}
+                    className="forge-btn-primary forge-btn-sm"
+                  >
+                    Open topic
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Today's Main Tasks */}
+          <div className="forge-card rounded-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="forge-heading">Today’s Focus</h2>
+                <p className="forge-meta tabular-nums">
+                  {profile.sessionStructure.concept}m concept · {profile.sessionStructure.coding}m coding · {profile.sessionStructure.debugging}m debug · {profile.sessionStructure.notes}m notes
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddTask((v) => !v)}
+                className="forge-btn-secondary forge-btn-sm"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add task
+              </button>
+            </div>
+
+            {showAddTask && (
+              <form onSubmit={handleQuickAddTask} className="p-4 rounded-xl forge-subsurface space-y-4">
+                <input
+                  type="text"
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  placeholder="Write one focused task..."
+                  className="forge-input"
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={newTaskCategory}
+                    onChange={(e) => setNewTaskCategory(e.target.value as TaskCategory)}
+                    className="forge-input w-auto text-xs"
+                  >
+                    <option value="main">Main learning task</option>
+                    <option value="coding">Coding task</option>
+                    <option value="project">Project task</option>
+                    <option value="exercise">Exercise</option>
+                  </select>
+                  <input
+                    type="number"
+                    min={5}
+                    max={360}
+                    value={newTaskMinutes}
+                    onChange={(e) => setNewTaskMinutes(Number(e.target.value))}
+                    className="forge-input w-20 text-xs tabular-nums"
+                  />
+                  <span className="forge-meta">min</span>
+                  <button type="submit" className="forge-btn-primary forge-btn-sm ml-auto">
+                    Save task
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="divide-y divide-white/[0.06]">
               {[
-                { label: 'Time spent learning', val: formatMinutes(metrics.recentMinutes) },
-                { label: 'Topics studied', val: String(metrics.recentTopics) },
-                { label: 'Exercises completed', val: String(metrics.exercisesDone) },
-                { label: 'Projects updated', val: String(metrics.projectsUpdated) },
-                { label: 'Tasks completed', val: String(metrics.tasksCompleted) },
-              ].map((row) => (
-                <div key={row.label} className="py-2.5 flex items-center justify-between">
-                  <span className="text-slate-400 text-xs">{row.label}</span>
-                  <span className="font-mono tabular-nums text-white text-sm">{row.val}</span>
+                { label: 'Main learning task', task: todayTasks.main, cat: 'main' as TaskCategory },
+                { label: 'Coding task', task: todayTasks.coding, cat: 'coding' as TaskCategory },
+                { label: 'Project task', task: todayTasks.project, cat: 'project' as TaskCategory },
+              ].map(({ label, task, cat }) => (
+                <div key={cat} className="py-4 first:pt-2 last:pb-0 flex items-center justify-between gap-4">
+                  <div className="flex items-start gap-3 min-w-0">
+                    {task ? (
+                      <button
+                        type="button"
+                        onClick={() => updateTask(task.id, { completed: !task.completed })}
+                        className="mt-0.5 text-[#748198] hover:text-[#45D6F5] transition-colors cursor-pointer shrink-0"
+                        aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
+                      >
+                        {task.completed ? (
+                          <Check className="w-4 h-4 text-emerald-400" />
+                        ) : (
+                          <Circle className="w-4 h-4" />
+                        )}
+                      </button>
+                    ) : (
+                      <Circle className="w-4 h-4 mt-0.5 text-[#748198]/40 shrink-0" />
+                    )}
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="forge-meta">{label}</div>
+                      {task ? (
+                        <div className={`text-sm ${task.completed ? 'line-through text-[#748198]' : 'text-[#F4F7FC]'}`}>
+                          {task.title}
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNewTaskCategory(cat);
+                            setShowAddTask(true);
+                          }}
+                          className="text-sm text-[#45D6F5] hover:underline cursor-pointer"
+                        >
+                          Add a {label.toLowerCase()}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {task && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-mono text-xs tabular-nums text-[#748198]">
+                        {task.estimatedMinutes}m
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => deleteTask(task.id)}
+                        className="p-1.5 rounded-lg text-[#748198] hover:text-red-400 hover:bg-white/[0.04] transition-colors cursor-pointer"
+                        aria-label="Delete task"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
-          </div>
 
-          <div className="p-6 rounded-2xl bg-[#0D1422] border border-slate-800/80 space-y-2">
-            <div className="text-xs font-medium text-cyan-400">Engineering reminder</div>
-            <p className="text-sm text-slate-200 leading-relaxed">“{quote}”</p>
+            <div className="pt-2 border-t border-white/[0.06] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setActiveNav('tasks')}
+                className="text-xs font-medium text-[#45D6F5] hover:underline cursor-pointer tabular-nums"
+              >
+                Manage all tasks ({tasks.length}) →
+              </button>
+            </div>
           </div>
+        </div>
+
+        {/* Right: Current Project + Recommended Next Topic */}
+        <div className="lg:col-span-5 space-y-6">
+          {currentProject && (
+            <div className="forge-card forge-card-interactive rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#5687FF]">Current project</span>
+                <span className="forge-meta">{PROJECT_STATUS_LABELS[currentProject.status]}</span>
+              </div>
+              <div className="space-y-2">
+                <h2 className="forge-heading">{currentProject.title}</h2>
+                <p className="forge-body line-clamp-3">
+                  {currentProject.summary || 'Open this project to document architecture, tasks, and evaluation tests.'}
+                </p>
+              </div>
+              {currentProject.techStack.length > 0 && (
+                <div className="forge-meta truncate">
+                  {currentProject.techStack.slice(0, 4).join(' · ')}
+                </div>
+              )}
+              <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between gap-2">
+                <span className="forge-meta">
+                  {currentProject.isFlagship ? 'Flagship build' : currentProject.category}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedProjectId(currentProject.id);
+                    setActiveNav('projects');
+                  }}
+                  className="text-xs font-medium text-[#45D6F5] hover:underline cursor-pointer"
+                >
+                  Open project →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {recommended && (
+            <div className="forge-card forge-card-interactive rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#45D6F5]">Recommended next topic</span>
+                <span className="forge-meta">{recommended.stage.shortTitle}</span>
+              </div>
+              <div className="space-y-2">
+                <h2 className="forge-heading">{recommended.topic.title}</h2>
+                <p className="forge-body line-clamp-2">{recommended.topic.explanation}</p>
+              </div>
+              <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between gap-2">
+                <span className="forge-meta">{recommended.reason}</span>
+                <button
+                  type="button"
+                  onClick={() => openTopic(recommended.topic.id)}
+                  className="text-xs font-medium text-[#45D6F5] hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  Start topic →
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Lower Section: Recent Activity, Weekly Summary, Personal Goals */}
+      <section className="grid md:grid-cols-3 gap-6 items-stretch">
+        {/* Recent Learning Activity */}
+        <div className="forge-card rounded-2xl p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="forge-heading">Recent Activity</h2>
+            <button
+              type="button"
+              onClick={() => setShowLogSession(true)}
+              className="text-xs text-[#45D6F5] hover:underline cursor-pointer"
+            >
+              Log session
+            </button>
+          </div>
+          {recentActivity.length === 0 ? (
+            <p className="forge-body my-auto">
+              No study sessions logged yet. Record your first focused block to build real history here.
+            </p>
+          ) : (
+            <div className="divide-y divide-white/[0.06]">
+              {recentActivity.map((s) => (
+                <div key={s.id} className="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm text-[#F4F7FC] truncate">{s.topicTitle || s.category}</div>
+                    <div className="forge-meta truncate">
+                      {formatDateShort(s.createdAt || s.sessionDate)}
+                      {s.note ? ` · ${s.note}` : ''}
+                    </div>
+                  </div>
+                  <span className="font-mono text-xs tabular-nums text-[#45D6F5] shrink-0">
+                    {s.minutes}m
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Weekly Summary */}
+        <div className="forge-card rounded-2xl p-6 flex flex-col gap-4">
+          <h2 className="forge-heading">Weekly Summary</h2>
+          <div className="divide-y divide-white/[0.06]">
+            {[
+              { label: 'Time spent learning', val: formatMinutes(metrics.recentMinutes) },
+              { label: 'Topics studied', val: String(metrics.recentTopics) },
+              { label: 'Exercises completed', val: String(metrics.exercisesDone) },
+              { label: 'Projects updated', val: String(metrics.projectsUpdated) },
+              { label: 'Tasks completed', val: String(metrics.tasksCompleted) },
+            ].map((row) => (
+              <div key={row.label} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
+                <span className="text-xs text-[#A4B0C2]">{row.label}</span>
+                <span className="font-mono tabular-nums text-sm font-medium text-[#F4F7FC]">{row.val}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Personal Goals & Engineering Reminder */}
+        <div className="forge-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-4">
+            <h2 className="forge-heading">Personal Goals</h2>
+            <div className="space-y-3">
+              <div>
+                <div className="forge-meta">Primary goal</div>
+                <div className="text-sm font-medium text-[#F4F7FC] mt-0.5">{profile.primaryGoal}</div>
+              </div>
+              <div>
+                <div className="forge-meta">Institution</div>
+                <div className="text-sm text-[#A4B0C2] mt-0.5">
+                  {profile.college} · {profile.university}
+                </div>
+              </div>
+              <div>
+                <div className="forge-meta">Pace</div>
+                <div className="text-sm text-[#A4B0C2] mt-0.5 tabular-nums">
+                  {formatMinutes(profile.dailyMinutes)} daily · {profile.examModePaused ? 'Paused for exams' : 'Active'}
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="pt-4 border-t border-white/[0.08] text-xs text-[#A4B0C2] leading-relaxed">
+            “{quote}”
+          </p>
         </div>
       </section>
     </div>

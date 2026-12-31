@@ -26,51 +26,47 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center forge-backdrop p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
     >
-      <div className="w-full max-w-md bg-[#0D1422] border border-slate-700/80 rounded-xl p-6 space-y-4">
+      <div className="w-full max-w-md forge-modal rounded-2xl p-6 space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             {destructive && (
-              <div className="p-2 rounded-lg bg-red-500/10 text-red-400 shrink-0">
+              <div className="p-2 rounded-lg bg-red-500/12 text-red-400 shrink-0">
                 <AlertTriangle className="w-4 h-4" />
               </div>
             )}
-            <div>
-              <h2 id="confirm-title" className="text-base font-semibold text-white">
+            <div className="space-y-2">
+              <h2 id="confirm-title" className="forge-heading">
                 {title}
               </h2>
-              <p className="mt-1.5 text-sm text-slate-300 leading-relaxed">{description}</p>
+              <p className="forge-body">{description}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="text-slate-400 hover:text-white p-1 rounded-md cursor-pointer"
+            className="text-[#748198] hover:text-[#F4F7FC] p-1.5 rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white border border-slate-700 rounded-lg transition-colors cursor-pointer"
+            className="forge-btn-secondary forge-btn-sm"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
-              destructive
-                ? 'bg-red-500 text-white hover:bg-red-400'
-                : 'bg-cyan-500 text-slate-950 hover:bg-cyan-400'
-            }`}
+            className={destructive ? 'forge-btn-danger forge-btn-sm' : 'forge-btn-primary forge-btn-sm'}
           >
             {confirmLabel}
           </button>

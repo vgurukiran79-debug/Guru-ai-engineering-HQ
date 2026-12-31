@@ -238,13 +238,13 @@ export function getStatusColorClass(status: TopicStatus): string {
     case 'mastered':
       return 'text-emerald-400';
     case 'learning':
-      return 'text-cyan-400';
+      return 'text-[#45D6F5]';
     case 'practicing':
-      return 'text-blue-400';
+      return 'text-[#5687FF]';
     case 'needs_revision':
-      return 'text-amber-400';
+      return 'text-amber-300';
     default:
-      return 'text-slate-400';
+      return 'text-[#748198]';
   }
 }
 

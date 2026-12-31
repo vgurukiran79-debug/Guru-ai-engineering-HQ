@@ -23,9 +23,9 @@ const WorkspaceRouter: React.FC = () => {
 
   if (!authReady || (syncState === 'loading' && !profile.onboardingCompleted)) {
     return (
-      <div className="min-h-screen bg-[#070B14] text-slate-300 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
-        <p className="text-sm">Loading GURU AI ENGINEERING HQ...</p>
+      <div className="min-h-screen forge-ambient-bg text-[#A4B0C2] flex flex-col items-center justify-center gap-4">
+        <Loader2 className="w-5 h-5 text-[#45D6F5] animate-spin" />
+        <p className="text-sm font-medium text-[#A4B0C2]">Loading GURU AI FORGE...</p>
       </div>
     );
   }
