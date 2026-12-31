@@ -23,6 +23,7 @@ import {
 import { useHQ } from '../context/HQContext';
 import { NavSection } from '../types/hq';
 import { GlobalSearchModal } from './GlobalSearchModal';
+import { PWAInstallButton } from './PWAInstallButton';
 
 const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: Home },
@@ -156,6 +157,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </nav>
 
         <div className="p-4 border-t border-slate-800/70 space-y-2.5">
+          <PWAInstallButton variant="sidebar" />
           {renderSyncIndicator()}
           {isCloudMode && user ? (
             <div className="flex items-center justify-between gap-2 pt-1">
@@ -222,7 +224,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-slate-800 space-y-2">{renderSyncIndicator()}</div>
+            <div className="p-4 border-t border-slate-800 space-y-2.5">
+              <PWAInstallButton variant="sidebar" />
+              {renderSyncIndicator()}
+            </div>
           </aside>
         </div>
       )}
@@ -258,6 +263,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             >
               <Search className="w-4 h-4" />
             </button>
+            <PWAInstallButton variant="header" />
             <button
               type="button"
               onClick={() => setActiveNav('tasks')}

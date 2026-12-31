@@ -16,6 +16,7 @@ import { StickmaniverseView } from './views/StickmaniverseView';
 import { CareerView } from './views/CareerView';
 import { AnalyticsView } from './views/AnalyticsView';
 import { SettingsView } from './views/SettingsView';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 const WorkspaceRouter: React.FC = () => {
   const { authReady, syncState, profile, activeNav } = useHQ();
@@ -72,6 +73,7 @@ export default function App() {
     <ErrorBoundary>
       <HQProvider>
         <WorkspaceRouter />
+        <OfflineIndicator />
       </HQProvider>
     </ErrorBoundary>
   );

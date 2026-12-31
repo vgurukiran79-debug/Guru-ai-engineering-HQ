@@ -4,6 +4,7 @@ import { useHQ } from '../context/HQContext';
 import { firebaseMeta } from '../lib/firebase';
 import { formatDateShort } from '../lib/hqUtils';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -151,6 +152,20 @@ export const SettingsView: React.FC = () => {
           </div>
         )}
         {authMsg && <p className="text-xs text-red-400">{authMsg}</p>}
+      </section>
+
+      {/* Install App & Vercel Deployment */}
+      <section className="p-6 rounded-2xl bg-[#0D1422] border border-slate-800/80 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold text-white">Install App & Vercel Deployment</h2>
+          <p className="text-xs text-slate-400 leading-relaxed">
+            Install GURU AI ENGINEERING HQ as a standalone app on desktop or mobile for quick launch and offline access.
+          </p>
+        </div>
+        <PWAInstallButton variant="settings" />
+        <p className="text-[11px] text-slate-500 leading-relaxed border-t border-slate-800/70 pt-3">
+          Vercel SPA routing and PWA cache headers are preconfigured. After deploying to Vercel, add your deployed domain under Firebase Authentication → Settings → Authorized domains so Google Sign-In works on the live URL.
+        </p>
       </section>
 
       {/* Profile Editor */}
