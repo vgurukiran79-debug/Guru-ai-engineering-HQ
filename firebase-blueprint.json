@@ -1,0 +1,372 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user learning profile, preferences, skill self-ratings, and career checklist.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "name": { "type": "string", "maxLength": 100 },
+        "education": { "type": "string", "maxLength": 150 },
+        "college": { "type": "string", "maxLength": 150 },
+        "university": { "type": "string", "maxLength": 150 },
+        "academicStatus": { "type": "string", "maxLength": 120 },
+        "primaryGoal": { "type": "string", "maxLength": 150 },
+        "dailyMinutes": { "type": "number" },
+        "examModePaused": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "lastTopicId": { "type": "string", "maxLength": 128 },
+        "preferredMode": { "type": "string", "enum": ["foundations", "assessment", "custom"] },
+        "specializations": { "type": "array" },
+        "secondaryInterests": { "type": "array" },
+        "sessionStructure": { "type": "object" },
+        "skillRatings": { "type": "object" },
+        "careerChecklist": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "dailyMinutes", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "TopicProgress": {
+      "title": "Topic Progress",
+      "description": "User progress, confidence, checklist completion, and notes for a roadmap topic.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "topicId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["not_started", "learning", "practicing", "needs_revision", "mastered"] },
+        "confidence": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 12000 },
+        "completedChecklistIds": { "type": "array" },
+        "completedExerciseIds": { "type": "array" },
+        "timeSpentMinutes": { "type": "number" },
+        "lastStudiedAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "topicId", "status", "confidence", "notes", "completedChecklistIds", "completedExerciseIds", "timeSpentMinutes", "updatedAt"]
+    },
+    "CustomTopic": {
+      "title": "Custom Topic",
+      "description": "User-added roadmap topic or customized override of a seeded topic.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "stageId": { "type": "string", "maxLength": 64 },
+        "moduleId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 180 },
+        "explanation": { "type": "string", "maxLength": 2000 },
+        "whyItMatters": { "type": "string", "maxLength": 1200 },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "priorityLabel": { "type": "string", "enum": ["Essential", "Important", "Advanced", "Optional", "Project-based"] },
+        "subtopics": { "type": "array" },
+        "exercises": { "type": "array" },
+        "miniProject": { "type": "string", "maxLength": 1000 },
+        "checklist": { "type": "array" },
+        "prerequisites": { "type": "array" },
+        "orderIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "stageId", "moduleId", "title", "explanation", "difficulty", "priorityLabel", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Daily Task",
+      "description": "Flexible daily learning, coding, exercise, or project task.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["main", "coding", "project", "exercise"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "estimatedMinutes": { "type": "number" },
+        "actualMinutes": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 4000 },
+        "linkedTopicId": { "type": "string", "maxLength": 128 },
+        "scheduledLabel": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "title", "category", "priority", "estimatedMinutes", "actualMinutes", "completed", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Portfolio Project",
+      "description": "Applied AI engineering project workspace including flagship VTU Study Copilot.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 1200 },
+        "problemStatement": { "type": "string", "maxLength": 2000 },
+        "targetUsers": { "type": "string", "maxLength": 600 },
+        "architecture": { "type": "string", "maxLength": 2000 },
+        "techStack": { "type": "array" },
+        "features": { "type": "array" },
+        "status": { "type": "string", "enum": ["planning", "in_progress", "testing", "completed", "paused"] },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "demoUrl": { "type": "string", "maxLength": 500 },
+        "docsUrl": { "type": "string", "maxLength": 500 },
+        "isFlagship": { "type": "boolean" },
+        "learningNotes": { "type": "string", "maxLength": 8000 },
+        "evaluationNotes": { "type": "string", "maxLength": 4000 },
+        "screenshots": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "title", "category", "status", "isFlagship", "createdAt", "updatedAt"]
+    },
+    "ProjectItem": {
+      "title": "Project Sub-Item",
+      "description": "Task, bug, testing checklist item, or RAG evaluation question belonging to a project.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "itemType": { "type": "string", "enum": ["task", "bug", "test", "eval_question"] },
+        "title": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "done", "passed", "failed"] },
+        "detail": { "type": "string", "maxLength": 2000 },
+        "expectedAnswer": { "type": "string", "maxLength": 2000 },
+        "retrievalScore": { "type": "number" },
+        "correctnessScore": { "type": "number" },
+        "citationAccurate": { "type": "boolean" },
+        "grounded": { "type": "boolean" },
+        "hallucination": { "type": "boolean" },
+        "latencyMs": { "type": "number" },
+        "costUsd": { "type": "number" },
+        "feedback": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "projectId", "itemType", "title", "status", "createdAt", "updatedAt"]
+    },
+    "Note": {
+      "title": "Learning Note",
+      "description": "Personal technical notes, code snippets, commands, errors, and reflections.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 15000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "tags": { "type": "array" },
+        "linkedTopicId": { "type": "string", "maxLength": 128 },
+        "linkedProjectId": { "type": "string", "maxLength": 128 },
+        "codeBlock": { "type": "string", "maxLength": 12000 },
+        "codeLanguage": { "type": "string", "maxLength": 40 },
+        "referenceUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "title", "category", "createdAt", "updatedAt"]
+    },
+    "Resource": {
+      "title": "Learning Resource",
+      "description": "Curated or custom learning resources with completion status and personal rating.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "url": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "relatedTopic": { "type": "string", "maxLength": 160 },
+        "isFree": { "type": "boolean" },
+        "resourceType": { "type": "string", "maxLength": 60 },
+        "completed": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "title", "category", "url", "isFree", "completed", "rating", "createdAt", "updatedAt"]
+    },
+    "DictionaryTerm": {
+      "title": "AI Concept Dictionary Entry",
+      "description": "Editable AI and software engineering terminology definition.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "term": { "type": "string", "maxLength": 120 },
+        "simpleDef": { "type": "string", "maxLength": 1500 },
+        "technicalDef": { "type": "string", "maxLength": 2000 },
+        "example": { "type": "string", "maxLength": 1500 },
+        "whyItMatters": { "type": "string", "maxLength": 1500 },
+        "relatedConcepts": { "type": "array" },
+        "stageId": { "type": "string", "maxLength": 64 },
+        "personalNotes": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "term", "simpleDef", "technicalDef", "createdAt", "updatedAt"]
+    },
+    "ContentIdea": {
+      "title": "STICKMANIVERSE Content Idea",
+      "description": "Video idea, script, production status, and metrics for STICKMANIVERSE.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "format": { "type": "string", "enum": ["long", "short"] },
+        "researchNotes": { "type": "string", "maxLength": 6000 },
+        "script": { "type": "string", "maxLength": 15000 },
+        "voiceOverStatus": { "type": "string", "enum": ["not_started", "in_progress", "done"] },
+        "animationStatus": { "type": "string", "enum": ["not_started", "in_progress", "done"] },
+        "editingStatus": { "type": "string", "enum": ["not_started", "in_progress", "done"] },
+        "publishingStatus": { "type": "string", "enum": ["idea", "scripting", "producing", "scheduled", "published"] },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "views": { "type": "number" },
+        "subscribersGained": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "title", "format", "publishingStatus", "createdAt", "updatedAt"]
+    },
+    "Opportunity": {
+      "title": "Career Opportunity",
+      "description": "Internships, research, hackathons, and open-source opportunities.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "company": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "maxLength": 160 },
+        "oppType": { "type": "string", "maxLength": 60 },
+        "requirements": { "type": "string", "maxLength": 3000 },
+        "link": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["saved", "preparing", "applied", "interviewing", "accepted", "rejected", "closed"] },
+        "notes": { "type": "string", "maxLength": 3000 },
+        "result": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "company", "role", "status", "createdAt", "updatedAt"]
+    },
+    "InterviewQuestion": {
+      "title": "Interview Prep Question",
+      "description": "Technical interview preparation item and personal answer draft.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 80 },
+        "question": { "type": "string", "maxLength": 500 },
+        "keyPoints": { "type": "string", "maxLength": 3000 },
+        "myAnswer": { "type": "string", "maxLength": 6000 },
+        "confidence": { "type": "number" },
+        "practiced": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "category", "question", "practiced", "confidence", "createdAt", "updatedAt"]
+    },
+    "WeeklyReview": {
+      "title": "Weekly Review",
+      "description": "Historical reflection and generated next learning plan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 120 },
+        "learned": { "type": "string", "maxLength": 4000 },
+        "built": { "type": "string", "maxLength": 4000 },
+        "problemsSolved": { "type": "string", "maxLength": 4000 },
+        "unclearConcepts": { "type": "string", "maxLength": 4000 },
+        "mistakes": { "type": "string", "maxLength": 4000 },
+        "toRevise": { "type": "string", "maxLength": 4000 },
+        "nextTask": { "type": "string", "maxLength": 1000 },
+        "generatedPlan": { "type": "string", "maxLength": 6000 },
+        "hoursStudied": { "type": "number" },
+        "topicsStudied": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "label", "learned", "createdAt", "updatedAt"]
+    },
+    "StudySession": {
+      "title": "Study Session",
+      "description": "Logged learning time entry linked to a topic or general practice.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "id": { "type": "string", "maxLength": 128 },
+        "topicId": { "type": "string", "maxLength": 128 },
+        "topicTitle": { "type": "string", "maxLength": 200 },
+        "minutes": { "type": "number" },
+        "category": { "type": "string", "maxLength": 60 },
+        "note": { "type": "string", "maxLength": 1000 },
+        "sessionDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "minutes", "category", "sessionDate", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, settings, skill self-ratings, and career checklist."
+    },
+    "/users/{userId}/topicProgress/{topicId}": {
+      "schema": { "$ref": "#/entities/TopicProgress" },
+      "description": "Per-topic progress records for the Applied AI Engineering roadmap."
+    },
+    "/users/{userId}/customTopics/{topicId}": {
+      "schema": { "$ref": "#/entities/CustomTopic" },
+      "description": "User-added custom roadmap topics and edits."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Flexible daily learning and implementation tasks."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects including flagship VTU Study Copilot."
+    },
+    "/users/{userId}/projectItems/{itemId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "Project tasks, bugs, testing checklists, and RAG evaluation dataset entries."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Personal learning notes, code snippets, and reflections."
+    },
+    "/users/{userId}/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/Resource" },
+      "description": "Learning resource progress overrides and user-added resources."
+    },
+    "/users/{userId}/dictionary/{termId}": {
+      "schema": { "$ref": "#/entities/DictionaryTerm" },
+      "description": "Edited or custom AI concepts dictionary entries."
+    },
+    "/users/{userId}/contentIdeas/{ideaId}": {
+      "schema": { "$ref": "#/entities/ContentIdea" },
+      "description": "STICKMANIVERSE educational video ideas, scripts, and production pipeline."
+    },
+    "/users/{userId}/opportunities/{oppId}": {
+      "schema": { "$ref": "#/entities/Opportunity" },
+      "description": "Internships, hackathons, research, and open-source opportunities."
+    },
+    "/users/{userId}/interviewQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/InterviewQuestion" },
+      "description": "Technical interview prep questions and practiced answers."
+    },
+    "/users/{userId}/weeklyReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/WeeklyReview" },
+      "description": "Weekly reflection records and generated next learning plans."
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Logged study time entries for accurate progress analytics."
+    }
+  }
+}
